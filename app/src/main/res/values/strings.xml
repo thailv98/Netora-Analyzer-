@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Netora Analyzer</string>
+    <string name="brand_name" translatable="false">Netora</string>
+    <string name="brand_tagline">Network analyzer</string>
+
+    <!-- Screen titles -->
+    <string name="title_history">History</string>
+    <string name="title_premium">Premium</string>
+    <string name="title_settings">Settings</string>
+    <string name="title_about">About</string>
+
+    <!-- Actions -->
+    <string name="action_back">Back</string>
+    <string name="action_close">Close</string>
+    <string name="action_not_now">Not now</string>
+    <string name="action_open_settings">Open settings</string>
+    <string name="action_wifi_settings">WiFi settings</string>
+    <string name="action_grant_permission">Allow location access</string>
+
+    <!-- Dashboard -->
+    <string name="section_connection">Connection</string>
+    <string name="section_tools">Analyze</string>
+    <string name="section_more">More</string>
+    <string name="conn_checking">Checking connection…</string>
+    <string name="conn_checking_message">Reading your network status</string>
+    <string name="conn_wifi">WiFi connected</string>
+    <string name="conn_wifi_message">This device is on a wireless network</string>
+    <string name="conn_cellular">Mobile data</string>
+    <string name="conn_cellular_message">Connect to WiFi to use the wireless tools</string>
+    <string name="conn_other">Connected</string>
+    <string name="conn_other_message">Connect to WiFi to use the wireless tools</string>
+    <string name="conn_offline">Offline</string>
+    <string name="conn_offline_message">Connect to a network to get started</string>
+    <string name="more_history">Your saved results</string>
+    <string name="more_premium">View plans</string>
+    <string name="more_premium_active">Premium is active</string>
+    <string name="more_settings">Permissions, purchases and support</string>
+    <string name="more_about">Version and app information</string>
+
+    <!-- Tools -->
+    <string name="tool_wifi_analyzer">WiFi Analyzer</string>
+    <string name="tool_wifi_analyzer_tagline">Networks and channels</string>
+    <string name="tool_wifi_analyzer_desc">See nearby networks and how crowded each channel is.</string>
+    <string name="tool_speed_test">Speed Test</string>
+    <string name="tool_speed_test_tagline">Download, upload, ping</string>
+    <string name="tool_speed_test_desc">Measure how fast and responsive your connection is.</string>
+    <string name="tool_signal_meter">Signal Meter</string>
+    <string name="tool_signal_meter_tagline">Live signal strength</string>
+    <string name="tool_signal_meter_desc">Track the strength of your current WiFi as you move around.</string>
+    <string name="tool_heatmap">WiFi Heatmap</string>
+    <string name="tool_heatmap_tagline">Map your coverage</string>
+    <string name="tool_heatmap_desc">Map signal strength across your space.</string>
+    <string name="tool_dead_zone">Dead Zone Finder</string>
+    <string name="tool_dead_zone_tagline">Find weak spots</string>
+    <string name="tool_dead_zone_desc">Walk through your space and find where WiFi drops out.</string>
+    <string name="tool_network_tools">Network Tools</string>
+    <string name="tool_network_tools_tagline">Ping, DNS and more</string>
+    <string name="tool_network_tools_desc">Diagnose connection problems.</string>
+
+    <!-- Shared states -->
+    <string name="state_loading">Loading…</string>
+    <string name="state_permission_title">Location access needed</string>
+    <string name="state_permission_message">Android requires precise location access before an app can read WiFi network details. Netora does not store or share your location.</string>
+    <string name="state_wifi_title">Connect to WiFi</string>
+    <string name="state_wifi_message">%1$s needs an active WiFi connection.</string>
+    <string name="state_offline_title">You are offline</string>
+    <string name="state_offline_message">Connect to a network to use this tool.</string>
+    <string name="state_unavailable_title">Measurements coming soon</string>
+    <string name="state_unavailable_message">%1$s can\'t take live readings in this version. Netora only shows real measurements, so values stay blank until then.</string>
+    <string name="state_empty_title">No measurements yet</string>
+    <string name="state_empty_message">Your results will appear here.</string>
+    <string name="permission_blocked_title">Location access is blocked</string>
+    <string name="permission_blocked_message">Open the app settings, choose Permissions, then allow precise location to use this tool.</string>
+    <string name="no_value" translatable="false">—</string>
+    <string name="no_reading">No reading</string>
+    <string name="error_no_app">No app on this device can open that</string>
+
+    <!-- WiFi Analyzer -->
+    <string name="band_24">2.4 GHz</string>
+    <string name="band_5">5 GHz</string>
+    <string name="band_6">6 GHz</string>
+    <string name="wifi_channels">Channel usage</string>
+    <string name="wifi_channels_axes">Signal (dBm) by channel</string>
+    <string name="wifi_networks">Networks</string>
+    <string name="wifi_networks_empty">No networks scanned yet</string>
+
+    <!-- Metrics -->
+    <string name="metric_download">Download</string>
+    <string name="metric_upload">Upload</string>
+    <string name="metric_ping">Ping</string>
+    <string name="metric_jitter">Jitter</string>
+    <string name="metric_minimum">Minimum</string>
+    <string name="metric_average">Average</string>
+    <string name="metric_maximum">Maximum</string>
+    <string name="metric_points">Points checked</string>
+    <string name="metric_dead_zones">Dead zones</string>
+    <string name="unit_mbps">Mbps</string>
+    <string name="unit_ms">ms</string>
+    <string name="unit_dbm">dBm</string>
+    <string name="unit_points">locations</string>
+
+    <!-- Signal guide -->
+    <string name="signal_guide">Signal guide</string>
+    <string name="signal_excellent">Excellent</string>
+    <string name="signal_excellent_range">−50 dBm or higher</string>
+    <string name="signal_good">Good</string>
+    <string name="signal_good_range">−51 to −60 dBm</string>
+    <string name="signal_fair">Fair</string>
+    <string name="signal_fair_range">−61 to −70 dBm</string>
+    <string name="signal_weak">Weak</string>
+    <string name="signal_weak_range">Below −70 dBm</string>
+
+    <!-- Heatmap -->
+    <string name="heatmap_map">Coverage map</string>
+    <string name="heatmap_empty">No points recorded yet</string>
+    <string name="heatmap_weak">Weak</string>
+    <string name="heatmap_strong">Strong</string>
+
+    <!-- Dead Zone Finder -->
+    <string name="dead_zone_how">How it will work</string>
+    <string name="dead_zone_step1">1.  Stand next to your router to set a reference level.</string>
+    <string name="dead_zone_step2">2.  Walk slowly through each room and pause for a few seconds.</string>
+    <string name="dead_zone_step3">3.  Review the spots where the signal falls below a usable level.</string>
+
+    <!-- Network Tools -->
+    <string name="badge_soon">Soon</string>
+    <string name="net_not_available">This tool is not available in this version yet.</string>
+    <string name="net_ping">Ping</string>
+    <string name="net_ping_summary">Test whether a host responds</string>
+    <string name="net_ping_details">Sends small requests to a host and reports how long each reply takes.</string>
+    <string name="net_dns">DNS lookup</string>
+    <string name="net_dns_summary">Find the addresses behind a domain</string>
+    <string name="net_dns_details">Asks your DNS server for the records of a domain name.</string>
+    <string name="net_trace">Traceroute</string>
+    <string name="net_trace_summary">Follow the path to a host</string>
+    <string name="net_trace_details">Lists each router between this device and a host, with its delay.</string>
+    <string name="net_devices">Device scan</string>
+    <string name="net_devices_summary">List devices on your network</string>
+    <string name="net_devices_details">Finds devices that respond on the local network you are connected to.</string>
+    <string name="net_ports">Port check</string>
+    <string name="net_ports_summary">See which ports are open</string>
+    <string name="net_ports_details">Checks whether common service ports on one of your own devices accept connections.</string>
+    <string name="net_ip">IP information</string>
+    <string name="net_ip_summary">Local address, gateway and DNS</string>
+    <string name="net_ip_details">Shows the addresses your current network assigned to this device.</string>
+
+    <!-- History -->
+    <string name="filter_all">All</string>
+    <string name="history_empty_title">No history yet</string>
+    <string name="history_empty_message">Results you save from the tools will appear here.</string>
+    <string name="history_empty_filtered">There are no saved results for %1$s.</string>
+    <string name="history_row">%1$s • %2$s</string>
+
+    <!-- Premium -->
+    <string name="premium_heading">Support Netora</string>
+    <string name="premium_message">Choose the price that suits you. Every plan is a one-time purchase and unlocks the same premium status.</string>
+    <string name="premium_most_popular">Suggested</string>
+    <string name="premium_footer">Pay once. No subscription.</string>
+    <string name="premium_connecting">Connecting to Google Play…</string>
+    <string name="premium_unavailable">Google Play can\'t sell these plans right now. Try again later.</string>
+    <string name="premium_unlocked">Premium unlocked. Thank you!</string>
+    <string name="premium_pending">Payment is processing. Premium unlocks when it completes.</string>
+    <string name="premium_active_title">Premium is active</string>
+    <string name="premium_active_message">Thank you for supporting Netora. Your purchase is linked to your Google Play account.</string>
+
+    <!-- Settings -->
+    <string name="settings_location">Location access</string>
+    <string name="settings_location_granted">Allowed</string>
+    <string name="settings_location_missing">Not allowed. Needed by the WiFi tools</string>
+    <string name="settings_wifi_summary">Choose a network</string>
+    <string name="settings_restore">Restore purchases</string>
+    <string name="settings_restore_summary">Check your Google Play account</string>
+    <string name="settings_privacy">Privacy</string>
+    <string name="settings_privacy_summary">What Netora accesses</string>
+    <string name="settings_contact">Contact support</string>
+    <string name="settings_contact_summary">Send us an email</string>
+    <string name="restore_checking">Checking Google Play…</string>
+    <string name="restore_done">Premium restored</string>
+    <string name="restore_none">No purchases found on this Google Play account</string>
+    <string name="restore_failed">Couldn\'t reach Google Play. Try again later.</string>
+    <string name="privacy_message">Netora checks whether this device is connected to a network, and saves on this device whether you own premium.\n\nAndroid groups WiFi details with location, so some tools ask for location access. This version does not read, store or send your location.\n\nPurchases are handled by Google Play.</string>
+    <string name="support_email" translatable="false">lethai12h@gmail.com</string>
+    <string name="support_subject">Netora Analyzer support</string>
+
+    <!-- About -->
+    <string name="about_version">Version %1$s</string>
+    <string name="about_heading">Built on real readings</string>
+    <string name="about_message">Netora Analyzer brings WiFi analysis, speed testing, signal mapping and network diagnostics together in one app.</string>
+    <string name="about_honesty">It never shows simulated values. When something can\'t be measured, the reading stays blank.</string>
+    <string name="about_icons">Interface icons: Material Design Icons by Pictogrammers (Apache 2.0).</string>
+</resources>

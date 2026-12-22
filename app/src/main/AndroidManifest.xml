@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Android requires location access before an app may read nearby WiFi networks. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+
+    <uses-feature
+        android:name="android.hardware.location"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.location.gps"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.wifi"
+        android:required="false" />
+
+    <application
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Netora">
+        <activity
+            android:name=".ui.dashboard.MainActivity"
+            android:exported="true"
+            android:theme="@style/Theme.Netora.Splash">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".ui.tools.WifiAnalyzerActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.tools.SpeedTestActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.tools.SignalMeterActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.tools.HeatmapActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.tools.DeadZoneActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.tools.NetworkToolsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.history.HistoryActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.premium.PremiumActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.settings.SettingsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.settings.AboutActivity"
+            android:exported="false" />
+    </application>
+
+</manifest>

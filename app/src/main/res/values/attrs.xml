@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <declare-styleable name="MetricTileView">
+        <attr name="metricLabel" format="string|reference" />
+        <attr name="metricUnit" format="string|reference" />
+    </declare-styleable>
+    <declare-styleable name="GaugeView">
+        <attr name="gaugeUnit" format="string|reference" />
+        <attr name="gaugeMin" format="float" />
+        <attr name="gaugeMax" format="float" />
+    </declare-styleable>
+    <declare-styleable name="PlotGridView">
+        <attr name="plotColumns" format="integer" />
+        <attr name="plotRows" format="integer" />
+    </declare-styleable>
+</resources>

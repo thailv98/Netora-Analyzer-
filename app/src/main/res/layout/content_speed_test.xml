@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_card"
+        android:orientation="vertical"
+        android:padding="@dimen/card_padding">
+
+        <com.yourstudio.netoraanalyzer.ui.widget.GaugeView
+            android:id="@+id/gaugeSpeed"
+            android:layout_width="match_parent"
+            android:layout_height="220dp"
+            app:gaugeMax="1000"
+            app:gaugeMin="0"
+            app:gaugeUnit="@string/unit_mbps" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/item_gap"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
+
+        <com.yourstudio.netoraanalyzer.ui.widget.MetricTileView
+            android:id="@+id/tileDownload"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            app:metricLabel="@string/metric_download"
+            app:metricUnit="@string/unit_mbps" />
+
+        <com.yourstudio.netoraanalyzer.ui.widget.MetricTileView
+            android:id="@+id/tileUpload"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/item_gap"
+            android:layout_weight="1"
+            app:metricLabel="@string/metric_upload"
+            app:metricUnit="@string/unit_mbps" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/item_gap"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
+
+        <com.yourstudio.netoraanalyzer.ui.widget.MetricTileView
+            android:id="@+id/tilePing"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            app:metricLabel="@string/metric_ping"
+            app:metricUnit="@string/unit_ms" />
+
+        <com.yourstudio.netoraanalyzer.ui.widget.MetricTileView
+            android:id="@+id/tileJitter"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/item_gap"
+            android:layout_weight="1"
+            app:metricLabel="@string/metric_jitter"
+            app:metricUnit="@string/unit_ms" />
+    </LinearLayout>
+</LinearLayout>
