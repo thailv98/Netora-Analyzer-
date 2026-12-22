@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Keeps cards and text at a readable width on tablets. -->
+    <dimen name="screen_padding">96dp</dimen>
+</resources>

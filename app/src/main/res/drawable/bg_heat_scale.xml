@@ -1,7 +1,7 @@
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
     <gradient
-        android:centerColor="@color/signal_fair"
-        android:endColor="@color/signal_excellent"
-        android:startColor="@color/signal_weak" />
+        android:centerColor="@color/heat_fair"
+        android:endColor="@color/heat_excellent"
+        android:startColor="@color/heat_weak" />
     <corners android:radius="4dp" />
 </shape>

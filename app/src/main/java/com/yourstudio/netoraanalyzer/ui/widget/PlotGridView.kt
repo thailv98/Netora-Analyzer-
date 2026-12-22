@@ -5,6 +5,8 @@ import android.graphics.Canvas
 import android.graphics.DashPathEffect
 import android.graphics.Paint
 import android.graphics.Path
+import android.text.TextPaint
+import android.text.TextUtils
 import android.util.AttributeSet
 import android.view.View
 import androidx.annotation.ColorInt
@@ -54,7 +56,7 @@ class PlotGridView @JvmOverloads constructor(
         strokeCap = Paint.Cap.ROUND
     }
     private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val curveLabelPaint = Paint(labelPaint).apply { textAlign = Paint.Align.CENTER }
+    private val curveLabelPaint = TextPaint(labelPaint).apply { textAlign = Paint.Align.CENTER }
     private val path = Path()
 
     init {
@@ -123,7 +125,9 @@ class PlotGridView @JvmOverloads constructor(
         canvas.restore()
 
         curves.forEach { curve ->
-            val label = curve.label ?: return@forEach
+            val fullLabel = curve.label ?: return@forEach
+            val label = TextUtils.ellipsize(fullLabel, curveLabelPaint, (right - left) * MAX_LABEL_SHARE, TextUtils.TruncateAt.END)
+                .toString()
             val peak = curve.points.maxOf { it.y }
             val center = (curve.points.first().x + curve.points.last().x) / 2
             val half = curveLabelPaint.measureText(label) / 2
@@ -135,5 +139,10 @@ class PlotGridView @JvmOverloads constructor(
                 curveLabelPaint
             )
         }
+    }
+
+    private companion object {
+        /** Long network names must not hide their neighbors. */
+        const val MAX_LABEL_SHARE = 0.4f
     }
 }

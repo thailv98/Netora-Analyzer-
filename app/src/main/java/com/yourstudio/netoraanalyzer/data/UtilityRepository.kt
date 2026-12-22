@@ -10,6 +10,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
@@ -18,6 +19,7 @@ import com.yourstudio.netoraanalyzer.R
 import com.yourstudio.netoraanalyzer.model.Utility
 import com.yourstudio.netoraanalyzer.model.UtilityResult
 import com.yourstudio.netoraanalyzer.model.UtilityRow
+import com.yourstudio.netoraanalyzer.ui.common.Format
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.IDN
@@ -32,7 +34,7 @@ import java.util.Locale
 
 /** A run that ended for a reason worth explaining to the user. */
 class UtilityException(val reason: Reason) : IOException(reason.name) {
-    enum class Reason { INVALID_INPUT, NOT_FOUND, NO_LOCAL_NETWORK, NO_REPLIES }
+    enum class Reason { INVALID_INPUT, NOT_FOUND, NO_LOCAL_NETWORK, NO_REPLIES, NOT_LOCAL }
 }
 
 class UtilityProgress(
@@ -63,6 +65,8 @@ class AndroidUtilityRepository(context: Context) : UtilityRepository {
         Utility.IP_INFO -> describeAddress(input)
         Utility.TRACEROUTE -> trace(input)
         Utility.DEVICE_SCAN -> findDevices()
+        Utility.PING -> ping(input)
+        Utility.PORT_CHECK -> checkPorts(input)
         Utility.WIFI_QR -> throw IllegalArgumentException("Has its own screen")
     }.flowOn(Dispatchers.IO)
 
@@ -182,7 +186,7 @@ class AndroidUtilityRepository(context: Context) : UtilityRepository {
         fun progress(fraction: Float? = null) =
             UtilityProgress(UtilityResult(Utility.TRACEROUTE, label, rows.toList()), fraction)
         emit(progress())
-        Traceroute(PingCommand(), PingCommand("/system/bin/ping6")).trace(target).collect { hop ->
+        Traceroute(PingCommand(PING), PingCommand(PING6)).trace(target).collect { hop ->
             val address = hop.address
             hasReply = hasReply || address != null
             rows += text(if (hop.isDestination) R.string.trace_destination else R.string.trace_hop, hop.number) to
@@ -196,6 +200,61 @@ class AndroidUtilityRepository(context: Context) : UtilityRepository {
         // Unanswered hops at the end only say that the trail went cold.
         while (rows.last().second == null) rows.removeAt(rows.lastIndex)
         emit(progress(1f))
+    }
+
+    // ---- Ping
+
+    private fun ping(input: String) = flow {
+        val address = resolve(requireNetwork(), input)
+        val label = HostInput.parse(input)!!
+        val command = PingCommand(if (address is Inet6Address) PING6 else PING)
+        val times = mutableListOf<Double?>()
+        fun rows(): List<UtilityRow> {
+            val stats = SpeedMath.pingStats(times)
+            fun ms(value: Double) = text(R.string.value_ms, String.format(Locale.getDefault(), "%.1f", value))
+            return listOfNotNull(
+                text(R.string.ping_replies) to text(R.string.ping_replies_value, times.count { it != null }, times.size),
+                text(R.string.metric_packet_loss) to text(R.string.value_percent, Format.percent(stats.lossPercent)),
+                stats.average?.let { text(R.string.metric_average) to ms(it) },
+                stats.lowest?.let { text(R.string.metric_minimum) to ms(it) },
+                stats.highest?.let { text(R.string.metric_maximum) to ms(it) },
+                stats.jitter?.let { text(R.string.metric_jitter) to ms(it) }
+            )
+        }
+        repeat(PING_COUNT) { index ->
+            if (index > 0) delay(PING_INTERVAL_MS)
+            val output = command.run(PING_TIMEOUT_MS, "-n", "-c", "1", "-W", "2", address.hostAddress!!)
+            times += Traceroute.replyTimes(output.orEmpty()).firstOrNull()
+            emit(UtilityProgress(UtilityResult(Utility.PING, label, rows()), times.size / PING_COUNT.toFloat()))
+        }
+        if (times.all { it == null }) throw UtilityException(UtilityException.Reason.NO_REPLIES)
+    }
+
+    // ---- Port check
+
+    /** Limited to local addresses: probing other people's servers is not what this is for. */
+    private fun checkPorts(input: String) = flow {
+        val network = requireNetwork()
+        val address = resolve(network, input)
+        if (HostInput.isPublic(address)) throw UtilityException(UtilityException.Reason.NOT_LOCAL)
+        val label = HostInput.parse(input)!!
+        val local = localNetwork() ?: network
+        val probe = PortProbe { local.socketFactory.createSocket() }
+        val states = mutableMapOf<Int, PortProbe.State>()
+        probe.check(address, PORTS.keys.toList()).collect { (port, state) ->
+            states[port] = state
+            val rows = states.toSortedMap().map { (number, result) ->
+                text(R.string.port_row, number, PORTS.getValue(number)) to text(
+                    when (result) {
+                        PortProbe.State.OPEN -> R.string.port_open
+                        PortProbe.State.CLOSED -> R.string.port_closed
+                        PortProbe.State.SILENT -> R.string.port_silent
+                    }
+                )
+            }
+            emit(UtilityProgress(UtilityResult(Utility.PORT_CHECK, label, rows), states.size / PORTS.size.toFloat()))
+        }
+        if (states.values.all { it == PortProbe.State.SILENT }) throw UtilityException(UtilityException.Reason.NO_REPLIES)
     }
 
     // ---- Device scan
@@ -268,6 +327,18 @@ class AndroidUtilityRepository(context: Context) : UtilityRepository {
     private companion object {
         const val TRACE_URL = "https://speed.cloudflare.com/cdn-cgi/trace"
         const val TIMEOUT_MS = 6_000
+        const val PING = "/system/bin/ping"
+        const val PING6 = "/system/bin/ping6"
+        const val PING_COUNT = 10
+        const val PING_INTERVAL_MS = 400L
+        const val PING_TIMEOUT_MS = 3_000L
+
+        /** Common services with their usual names. */
+        val PORTS = mapOf(
+            21 to "FTP", 22 to "SSH", 23 to "Telnet", 53 to "DNS", 80 to "HTTP", 139 to "NetBIOS",
+            443 to "HTTPS", 445 to "SMB", 554 to "RTSP", 631 to "IPP", 1883 to "MQTT", 3389 to "RDP",
+            5900 to "VNC", 8080 to "HTTP", 8443 to "HTTPS", 9100 to "JetDirect"
+        )
         val LOOKUP_TYPES = listOf(DnsType.A, DnsType.AAAA, DnsType.CNAME, DnsType.MX, DnsType.NS, DnsType.TXT)
     }
 }

@@ -1,19 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="background">#070F1F</color>
-    <color name="surface">#0F1B33</color>
-    <color name="surface_high">#1A2947</color>
-    <color name="outline">#253A61</color>
-    <color name="primary">#3B82F6</color>
-    <color name="primary_container">#17315F</color>
-    <color name="accent">#22D3EE</color>
+    <!-- Light mode. values-night has the dark counterparts. -->
+    <color name="background">#F4F7FC</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="surface_high">#DDE6F3</color>
+    <color name="outline">#C6D3E6</color>
+    <color name="primary">#2563EB</color>
+    <color name="primary_container">#DCE8FD</color>
+    <color name="accent">#0E7490</color>
     <color name="on_primary">#FFFFFF</color>
-    <color name="text_primary">#F1F5F9</color>
-    <color name="text_secondary">#9FB0CB</color>
-    <color name="premium">#FBBF24</color>
-    <color name="on_premium">#1F1600</color>
-    <color name="signal_excellent">#34D399</color>
-    <color name="signal_good">#A3E635</color>
-    <color name="signal_fair">#FBBF24</color>
-    <color name="signal_weak">#F87171</color>
+    <color name="text_primary">#0B1B33</color>
+    <color name="text_secondary">#4A5B77</color>
+    <color name="premium">#B45309</color>
+    <color name="on_premium">#FFFFFF</color>
+    <color name="signal_excellent">#047857</color>
+    <color name="signal_good">#4D7C0F</color>
+    <color name="signal_fair">#B45309</color>
+    <color name="signal_weak">#DC2626</color>
+
+    <!-- The same in both modes: brand surfaces and heatmap colors. -->
+    <color name="brand_navy">#070F1F</color>
+    <color name="on_hero">#D6E4FF</color>
+    <color name="hero_button_text">#0B3B78</color>
+    <color name="heat_weak">#F87171</color>
+    <color name="heat_fair">#FBBF24</color>
+    <color name="heat_good">#A3E635</color>
+    <color name="heat_excellent">#34D399</color>
 </resources>

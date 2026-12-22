@@ -65,7 +65,7 @@
             android:orientation="vertical"
             android:paddingHorizontal="@dimen/screen_padding"
             android:paddingTop="8dp"
-            android:paddingBottom="@dimen/screen_padding">
+            android:paddingBottom="@dimen/screen_padding_vertical">
 
             <!-- CONNECTION -->
             <LinearLayout
@@ -103,7 +103,7 @@
                             android:layout_height="wrap_content"
                             android:text="@string/section_connection"
                             android:textAppearance="@style/Text.Caption"
-                            android:textColor="#D6E4FF" />
+                            android:textColor="@color/on_hero" />
 
                         <TextView
                             android:id="@+id/txtConnection"
@@ -119,16 +119,15 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:textAppearance="@style/Text.Body"
-                            android:textColor="#D6E4FF"
+                            android:textColor="@color/on_hero"
                             tools:text="@string/conn_wifi_message" />
                     </LinearLayout>
                 </LinearLayout>
 
-                <LinearLayout
+                <com.yourstudio.netoraanalyzer.ui.widget.AdaptiveRow
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:orientation="horizontal">
+                    android:layout_marginTop="12dp">
 
                     <Button
                         android:id="@+id/btnNetworkInfo"
@@ -137,7 +136,7 @@
                         android:layout_weight="1"
                         android:backgroundTint="@color/on_primary"
                         android:text="@string/action_network_details"
-                        android:textColor="#0B3B78" />
+                        android:textColor="@color/hero_button_text" />
 
                     <Button
                         android:id="@+id/btnWifiSettings"
@@ -147,8 +146,8 @@
                         android:layout_weight="1"
                         android:backgroundTint="@color/on_primary"
                         android:text="@string/action_wifi_settings"
-                        android:textColor="#0B3B78" />
-                </LinearLayout>
+                        android:textColor="@color/hero_button_text" />
+                </com.yourstudio.netoraanalyzer.ui.widget.AdaptiveRow>
             </LinearLayout>
 
             <!-- TOOLS -->

@@ -61,7 +61,9 @@ class UtilityViewModel(
                         UtilityException.Reason.INVALID_INPUT -> R.string.utility_invalid
                         UtilityException.Reason.NOT_FOUND -> R.string.utility_not_found
                         UtilityException.Reason.NO_LOCAL_NETWORK -> R.string.utility_no_lan
-                        UtilityException.Reason.NO_REPLIES -> R.string.utility_no_replies
+                        UtilityException.Reason.NOT_LOCAL -> R.string.utility_not_local
+                        UtilityException.Reason.NO_REPLIES ->
+                            if (utility == Utility.TRACEROUTE) R.string.utility_no_replies else R.string.utility_silent
                     }
                 )
             } catch (_: IOException) {

@@ -9,10 +9,12 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.yourstudio.netoraanalyzer.R
 import com.yourstudio.netoraanalyzer.base.BaseActivity
+import com.yourstudio.netoraanalyzer.base.BillingError
 import com.yourstudio.netoraanalyzer.base.BillingManager
 import com.yourstudio.netoraanalyzer.base.LocationPermission
 import com.yourstudio.netoraanalyzer.ui.common.MenuRow
 import com.yourstudio.netoraanalyzer.ui.common.MenuRowAdapter
+import com.yourstudio.netoraanalyzer.ui.common.label
 import com.yourstudio.netoraanalyzer.ui.premium.PremiumActivity
 
 class SettingsActivity : BaseActivity() {
@@ -77,13 +79,19 @@ class SettingsActivity : BaseActivity() {
         showMessage(R.string.restore_checking)
         billing?.end()
         billing = BillingManager(this, object : BillingManager.Listener {
-            override fun onPurchasesSynced(isPremium: Boolean) {
+            override fun onPurchasesSynced(isPremium: Boolean, isPending: Boolean) {
                 renderRows()
-                showMessage(if (isPremium) R.string.restore_done else R.string.restore_none)
+                showMessage(
+                    when {
+                        isPremium -> R.string.restore_done
+                        isPending -> R.string.premium_pending
+                        else -> R.string.restore_none
+                    }
+                )
             }
 
-            override fun onBillingUnavailable() = showMessage(R.string.restore_failed)
-        }).also { it.start() }
+            override fun onBillingError(error: BillingError) = showMessage(error.label)
+        }).also { it.syncPurchases() }
     }
 
     private fun showPrivacy() {

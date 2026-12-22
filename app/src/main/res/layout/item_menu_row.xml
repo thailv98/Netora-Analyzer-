@@ -41,17 +41,6 @@
             android:textAppearance="@style/Text.Body" />
     </LinearLayout>
 
-    <TextView
-        android:id="@+id/txtBadge"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:background="@drawable/bg_badge"
-        android:paddingHorizontal="10dp"
-        android:paddingVertical="4dp"
-        android:textAppearance="@style/Text.Caption"
-        android:textColor="@color/accent"
-        android:visibility="gone" />
-
     <ImageView
         android:id="@+id/imgChevron"
         android:layout_width="24dp"

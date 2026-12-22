@@ -4,41 +4,43 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import com.yourstudio.netoraanalyzer.R
 import com.yourstudio.netoraanalyzer.base.PremiumPlan
+import com.yourstudio.netoraanalyzer.base.PremiumPlans
 
+/** Shows the plans Google Play sells, at the prices it returned. */
 class PremiumPlanAdapter(
-    private var list: List<PremiumPlan>,
     private val onClick: (PremiumPlan) -> Unit
 ) : RecyclerView.Adapter<PremiumPlanAdapter.VH>() {
+
+    private var plans = emptyList<Pair<PremiumPlan, String>>()
 
     class VH(v: View) : RecyclerView.ViewHolder(v) {
         val title: TextView = v.findViewById(R.id.txtTitle)
         val price: TextView = v.findViewById(R.id.txtPrice)
-        val best: TextView = v.findViewById(R.id.txtBest)
+        val best: View = v.findViewById(R.id.txtBest)
     }
 
-    /** Swaps reference prices for the ones Google Play returned. */
-    fun updatePrices(prices: Map<String, String>) {
-        list = list.map { it.copy(price = prices[it.id] ?: it.price) }
-        notifyItemRangeChanged(0, list.size)
+    @Suppress("NotifyDataSetChanged") // A handful of rows that change together.
+    fun submit(prices: Map<String, String>) {
+        plans = PremiumPlans.ALL.mapNotNull { plan -> prices[plan.id]?.let { plan to it } }
+        notifyDataSetChanged()
     }
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
-        val v = LayoutInflater.from(parent.context)
-            .inflate(R.layout.item_premium_plan, parent, false)
-        return VH(v)
-    }
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) = VH(
+        LayoutInflater.from(parent.context).inflate(R.layout.item_premium_plan, parent, false)
+    )
 
-    override fun getItemCount() = list.size
+    override fun getItemCount() = plans.size
 
     override fun onBindViewHolder(h: VH, pos: Int) {
-        val item = list[pos]
-        h.title.text = item.title
-        h.price.text = item.price
-        h.best.visibility = if (item.highlight) View.VISIBLE else View.GONE
-        h.itemView.isSelected = item.highlight
-        h.itemView.setOnClickListener { onClick(item) }
+        val (plan, price) = plans[pos]
+        h.title.setText(plan.title)
+        h.price.text = price
+        h.best.isVisible = plan.highlight
+        h.itemView.isSelected = plan.highlight
+        h.itemView.setOnClickListener { onClick(plan) }
     }
 }

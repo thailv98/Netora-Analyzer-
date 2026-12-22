@@ -60,6 +60,27 @@ object SpeedMath {
     fun jitter(values: List<Double>): Double =
         values.zipWithNext { a, b -> abs(a - b) }.ifEmpty { listOf(0.0) }.average()
 
+    class PingStats(
+        val lossPercent: Double,
+        val average: Double?,
+        val lowest: Double?,
+        val highest: Double?,
+        /** Null with fewer than two replies. */
+        val jitter: Double?
+    )
+
+    /** @param times round trips in order, null for each lost one */
+    fun pingStats(times: List<Double?>): PingStats {
+        val replies = times.filterNotNull()
+        return PingStats(
+            lossPercent = if (times.isEmpty()) 0.0 else (times.size - replies.size) * 100.0 / times.size,
+            average = if (replies.isEmpty()) null else replies.average(),
+            lowest = replies.minOrNull(),
+            highest = replies.maxOrNull(),
+            jitter = if (replies.size < 2) null else jitter(replies)
+        )
+    }
+
     /**
      * Time the server itself spent on a request, which is not part of the round trip. It names
      * two consecutive stages: "cfSpeedEdge;dur=4, cfSpeedWorker;dur=21". 0 if absent.

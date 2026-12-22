@@ -64,12 +64,11 @@
         android:orientation="vertical"
         android:visibility="gone">
 
-        <LinearLayout
+        <com.yourstudio.netoraanalyzer.ui.widget.AdaptiveRow
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/item_gap"
-            android:baselineAligned="false"
-            android:orientation="horizontal">
+            android:baselineAligned="false">
 
             <com.yourstudio.netoraanalyzer.ui.widget.MetricTileView
                 android:id="@+id/tileDuration"
@@ -96,7 +95,7 @@
                 android:layout_weight="1"
                 app:metricLabel="@string/metric_dead_zones"
                 app:metricUnit="@string/unit_spots" />
-        </LinearLayout>
+        </com.yourstudio.netoraanalyzer.ui.widget.AdaptiveRow>
 
         <LinearLayout
             android:layout_width="match_parent"

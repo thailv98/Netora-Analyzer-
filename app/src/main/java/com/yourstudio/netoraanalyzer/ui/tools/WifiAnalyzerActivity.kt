@@ -1,5 +1,6 @@
 package com.yourstudio.netoraanalyzer.ui.tools
 
+import android.content.res.Configuration
 import android.graphics.Color
 import android.os.Bundle
 import android.widget.Button
@@ -153,7 +154,13 @@ class WifiAnalyzerActivity :
     /** Stable per access point, so a network keeps its color between scans. */
     private fun colorOf(network: WifiNetwork): Int =
         if (network.isConnected) ContextCompat.getColor(this, R.color.accent)
-        else Color.HSVToColor(floatArrayOf(hueOf(network.bssid), 0.5f, 0.95f))
+        else Color.HSVToColor(
+            if (isNight) floatArrayOf(hueOf(network.bssid), 0.5f, 0.95f)
+            else floatArrayOf(hueOf(network.bssid), 0.9f, 0.55f)
+        )
+
+    private val isNight
+        get() = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
 
     /** Addresses of one router differ by a digit; the multiplier spreads them over the color wheel. */
     private fun hueOf(bssid: String) = ((bssid.hashCode() * -1640531527) ushr 1) % 360f

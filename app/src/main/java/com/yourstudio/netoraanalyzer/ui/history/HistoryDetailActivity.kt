@@ -25,6 +25,7 @@ import com.yourstudio.netoraanalyzer.ui.common.StatePanel
 import com.yourstudio.netoraanalyzer.ui.common.observe
 import com.yourstudio.netoraanalyzer.ui.common.showLatency
 import com.yourstudio.netoraanalyzer.ui.common.showSurvey
+import com.yourstudio.netoraanalyzer.ui.premium.PremiumGate
 import com.yourstudio.netoraanalyzer.ui.widget.DetailListView
 import com.yourstudio.netoraanalyzer.ui.widget.PlotGridView
 import kotlinx.coroutines.launch
@@ -60,6 +61,12 @@ class HistoryDetailActivity : BaseActivity() {
         observe(viewModel.state, ::render)
     }
 
+    // Premium may have been bought in the meantime.
+    override fun onResume() {
+        super.onResume()
+        render(viewModel.state.value)
+    }
+
     private fun render(state: HistoryDetailState) {
         val entry = (state as? HistoryDetailState.Loaded)?.entry
         findViewById<View>(R.id.btnToolbarAction).isVisible = entry != null
@@ -92,9 +99,12 @@ class HistoryDetailActivity : BaseActivity() {
         findViewById<View>(R.id.btnShareReport).setOnClickListener {
             openExternal(Sharing.text(report.title, report.asText(this)))
         }
-        findViewById<View>(R.id.btnExportReport).apply {
+        findViewById<TextView>(R.id.btnExportReport).apply {
             isVisible = entry is HistoryEntry.Survey
-            setOnClickListener { if (entry is HistoryEntry.Survey) export(entry) }
+            text = PremiumGate.label(this@HistoryDetailActivity, R.string.action_export_csv)
+            setOnClickListener {
+                if (entry is HistoryEntry.Survey) PremiumGate.run(this@HistoryDetailActivity) { export(entry) }
+            }
         }
     }
 

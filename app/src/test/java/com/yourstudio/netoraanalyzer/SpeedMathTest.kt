@@ -54,4 +54,16 @@ class SpeedMathTest {
         assertNull(SpeedMath.packetLoss("20 packets transmitted, 0 received, 100% packet loss"))
         assertNull(SpeedMath.packetLoss("ping: unknown host"))
     }
+
+    @Test
+    fun pingStatisticsCountLostRepliesOnlyAsLoss() {
+        val stats = SpeedMath.pingStats(listOf(10.0, null, 14.0, 12.0))
+        assertEquals(25.0, stats.lossPercent, 0.0)
+        assertEquals(12.0, stats.average!!, 0.0)
+        assertEquals(10.0, stats.lowest!!, 0.0)
+        assertEquals(14.0, stats.highest!!, 0.0)
+        assertEquals(3.0, stats.jitter!!, 0.0)
+        assertEquals(100.0, SpeedMath.pingStats(listOf(null, null)).lossPercent, 0.0)
+        assertNull(SpeedMath.pingStats(listOf(null, 5.0)).jitter)
+    }
 }

@@ -12,6 +12,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.yourstudio.netoraanalyzer.R
+import com.yourstudio.netoraanalyzer.base.BillingManager
 import com.yourstudio.netoraanalyzer.data.Repositories
 import com.yourstudio.netoraanalyzer.model.HistoryEntry
 import com.yourstudio.netoraanalyzer.model.HeatmapSummary
@@ -20,6 +21,7 @@ import com.yourstudio.netoraanalyzer.ui.common.MenuRow
 import com.yourstudio.netoraanalyzer.ui.common.MenuRowAdapter
 import com.yourstudio.netoraanalyzer.ui.common.observe
 import com.yourstudio.netoraanalyzer.ui.history.ReportFactory
+import com.yourstudio.netoraanalyzer.ui.premium.PremiumGate
 import java.text.DateFormat
 import java.util.Date
 
@@ -48,7 +50,9 @@ class HeatmapActivity : BaseToolActivity(ToolType.HEATMAP, R.layout.content_heat
         }
         val btnNew = findViewById<Button>(R.id.btnNewHeatmap)
         btnNew.setOnClickListener {
-            pickPlan.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+            val existing = viewModel.projects.value?.size ?: return@setOnClickListener
+            if (PremiumGate.canCreateHeatmap(existing, BillingManager.isPremium(this))) pick()
+            else PremiumGate.run(this, ::pick)
         }
         observe(viewModel.isImporting) { importing ->
             btnNew.isEnabled = !importing
@@ -60,6 +64,9 @@ class HeatmapActivity : BaseToolActivity(ToolType.HEATMAP, R.layout.content_heat
             else startActivity(HeatmapEditorActivity.intent(this, id))
         }
     }
+
+    private fun pick() =
+        pickPlan.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
 
     private fun render(projects: List<HeatmapSummary>) {
         findViewById<View>(R.id.txtHeatmapEmpty).isVisible = projects.isEmpty()

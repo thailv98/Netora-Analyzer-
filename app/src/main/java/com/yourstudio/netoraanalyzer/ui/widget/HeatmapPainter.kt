@@ -19,12 +19,12 @@ import kotlin.math.max
 /** Draws floor plan, signal colors and points, on screen and into exported images. */
 class HeatmapPainter(private val context: Context) {
 
-    /** Weakest to strongest, in line with the app's signal guide. */
+    /** Weakest to strongest. Floor plans and exports look the same in light and dark mode. */
     private val stops = listOf(
-        HeatmapMath.ColorStop(-85, color(R.color.signal_weak)),
-        HeatmapMath.ColorStop(-70, color(R.color.signal_fair)),
-        HeatmapMath.ColorStop(-60, color(R.color.signal_good)),
-        HeatmapMath.ColorStop(-50, color(R.color.signal_excellent))
+        HeatmapMath.ColorStop(-85, color(R.color.heat_weak)),
+        HeatmapMath.ColorStop(-70, color(R.color.heat_fair)),
+        HeatmapMath.ColorStop(-60, color(R.color.heat_good)),
+        HeatmapMath.ColorStop(-50, color(R.color.heat_excellent))
     )
 
     private val imagePaint = Paint(Paint.FILTER_BITMAP_FLAG)
@@ -33,12 +33,12 @@ class HeatmapPainter(private val context: Context) {
     private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val ringPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        color = color(R.color.background)
+        color = color(R.color.brand_navy)
     }
     private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textAlign = Paint.Align.CENTER
         typeface = Typeface.DEFAULT_BOLD
-        color = color(R.color.background)
+        color = color(R.color.brand_navy)
     }
 
     /** Null without points. Slow enough to belong on a background thread. */
@@ -74,7 +74,7 @@ class HeatmapPainter(private val context: Context) {
         val fullWidth = max(width, EXPORT_SIDE * 0.5f)
         val image = Bitmap.createBitmap(fullWidth.toInt(), (height + footer).toInt(), Bitmap.Config.ARGB_8888)
         val canvas = Canvas(image)
-        canvas.drawColor(color(R.color.background))
+        canvas.drawColor(color(R.color.brand_navy))
         val area = RectF((fullWidth - width) / 2, 0f, (fullWidth + width) / 2, height)
         drawMap(canvas, area, plan, heat)
         project.points.forEach {
@@ -82,7 +82,7 @@ class HeatmapPainter(private val context: Context) {
         }
 
         val text = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = color(R.color.text_primary)
+            color = color(R.color.on_primary)
             textSize = unit * 3
         }
         val brand = context.getString(R.string.app_name)
@@ -91,7 +91,7 @@ class HeatmapPainter(private val context: Context) {
         val room = fullWidth - brandWidth - margin * 4
         val shown = text.breakText(project.name, true, room, null)
         canvas.drawText(project.name.take(shown), margin, height + unit * 4, text)
-        text.color = color(R.color.text_secondary)
+        text.color = color(R.color.on_hero)
         canvas.drawText(brand, fullWidth - margin - brandWidth, height + unit * 4, text)
 
         text.textSize = unit * 2

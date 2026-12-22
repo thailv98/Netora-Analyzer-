@@ -25,6 +25,7 @@ import com.yourstudio.netoraanalyzer.model.WifiLink
 import com.yourstudio.netoraanalyzer.ui.common.Sharing
 import com.yourstudio.netoraanalyzer.ui.common.observe
 import com.yourstudio.netoraanalyzer.ui.common.promptText
+import com.yourstudio.netoraanalyzer.ui.premium.PremiumGate
 import com.yourstudio.netoraanalyzer.ui.widget.FloorPlanView
 import com.yourstudio.netoraanalyzer.ui.widget.HeatmapPainter
 import kotlinx.coroutines.Dispatchers
@@ -148,12 +149,12 @@ class HeatmapEditorActivity : BaseActivity() {
     private fun showMenu(anchor: View) {
         val loaded = viewModel.state.value as? HeatmapEditorState.Loaded ?: return
         val actions = listOf(
-            R.string.heatmap_share_image to { shareImage(loaded) },
-            R.string.action_export_csv to { exportCsv(loaded) },
-            R.string.heatmap_rename to {
+            PremiumGate.label(this, R.string.heatmap_share_image) to { PremiumGate.run(this) { shareImage(loaded) } },
+            PremiumGate.label(this, R.string.action_export_csv) to { PremiumGate.run(this) { exportCsv(loaded) } },
+            getString(R.string.heatmap_rename) to {
                 promptText(R.string.heatmap_rename, R.string.heatmap_name, loaded.project.name, viewModel::rename)
             },
-            R.string.heatmap_delete to { confirmDelete() }
+            getString(R.string.heatmap_delete) to { confirmDelete() }
         )
         PopupMenu(this, anchor).apply {
             actions.forEachIndexed { i, (title, _) -> menu.add(0, i, i, title) }

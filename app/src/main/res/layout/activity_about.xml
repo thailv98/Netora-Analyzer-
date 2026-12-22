@@ -17,13 +17,14 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="@dimen/screen_padding">
+            android:paddingHorizontal="@dimen/screen_padding"
+            android:paddingVertical="@dimen/screen_padding_vertical">
 
             <ImageView
                 android:layout_width="112dp"
                 android:layout_height="112dp"
                 android:layout_gravity="center_horizontal"
-                android:background="@drawable/bg_card"
+                android:background="@drawable/bg_brand"
                 android:importantForAccessibility="no"
                 android:src="@drawable/ic_launcher_foreground" />
 

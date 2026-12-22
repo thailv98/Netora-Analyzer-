@@ -14,6 +14,8 @@ enum class Utility(
     IP_INFO(R.string.net_ip, R.string.net_ip_details, R.drawable.ic_public),
     TRACEROUTE(R.string.net_trace, R.string.net_trace_details, R.drawable.ic_route),
     DEVICE_SCAN(R.string.net_devices, R.string.net_devices_details, R.drawable.ic_devices),
+    PING(R.string.net_ping, R.string.net_ping_details, R.drawable.ic_ping),
+    PORT_CHECK(R.string.net_ports, R.string.net_ports_details, R.drawable.ic_port),
     WIFI_QR(R.string.tool_wifi_qr, R.string.tool_wifi_qr_desc, R.drawable.ic_qr, ToolType.WIFI_QR)
 }
 

@@ -19,3 +19,7 @@ local.properties
 *.keystore
 /jks
 /app/release
+keystore.properties
+.kotlin
+*.aab
+*.apk

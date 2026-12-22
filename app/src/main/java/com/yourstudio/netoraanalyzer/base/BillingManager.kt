@@ -4,7 +4,41 @@ import android.app.Activity
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
-import com.android.billingclient.api.*
+import com.android.billingclient.api.AcknowledgePurchaseParams
+import com.android.billingclient.api.BillingClient
+import com.android.billingclient.api.BillingClient.BillingResponseCode
+import com.android.billingclient.api.BillingClientStateListener
+import com.android.billingclient.api.BillingFlowParams
+import com.android.billingclient.api.BillingResult
+import com.android.billingclient.api.PendingPurchasesParams
+import com.android.billingclient.api.ProductDetails
+import com.android.billingclient.api.Purchase
+import com.android.billingclient.api.PurchasesUpdatedListener
+import com.android.billingclient.api.QueryProductDetailsParams
+import com.android.billingclient.api.QueryPurchasesParams
+
+enum class BillingError {
+    /** Google Play could not be reached; worth trying again. */
+    OFFLINE,
+
+    /** This device or account has no Google Play purchases. */
+    UNAVAILABLE,
+
+    /** Google Play refused this request. */
+    FAILED;
+
+    companion object {
+        fun of(responseCode: Int): BillingError = when (responseCode) {
+            BillingResponseCode.SERVICE_UNAVAILABLE,
+            BillingResponseCode.SERVICE_DISCONNECTED,
+            BillingResponseCode.NETWORK_ERROR -> OFFLINE
+            BillingResponseCode.BILLING_UNAVAILABLE,
+            BillingResponseCode.FEATURE_NOT_SUPPORTED,
+            BillingResponseCode.ITEM_UNAVAILABLE -> UNAVAILABLE
+            else -> FAILED
+        }
+    }
+}
 
 /**
  * Google Play Billing for the one-time premium products.
@@ -12,23 +46,27 @@ import com.android.billingclient.api.*
  */
 class BillingManager(
     context: Context,
-    private val listener: Listener
+    private val listener: Listener,
+    newClient: (Context, PurchasesUpdatedListener) -> BillingClient = ::createClient
 ) {
     interface Listener {
         /** Play answered; [prices] maps product id to its localized price and may be empty. */
         fun onProductsLoaded(prices: Map<String, String>) {}
 
-        /** Play Billing could not be reached or refused the request. */
-        fun onBillingUnavailable() {}
+        /** The account's purchases were read from Play. */
+        fun onPurchasesSynced(isPremium: Boolean, isPending: Boolean) {}
 
-        /** The account's owned purchases were read from Play. */
-        fun onPurchasesSynced(isPremium: Boolean) {}
+        /** Products or purchases could not be read. */
+        fun onBillingError(error: BillingError) {}
 
         /** A purchase just completed. */
         fun onPurchased() {}
 
         /** Payment is still being processed, so premium is not unlocked yet. */
         fun onPurchasePending() {}
+
+        /** The purchase did not go through. Not called when the user backs out. */
+        fun onPurchaseFailed(error: BillingError) {}
     }
 
     private val appContext = context.applicationContext
@@ -41,36 +79,41 @@ class BillingManager(
     @Volatile
     private var ended = false
 
-    private val billingClient = BillingClient.newBuilder(appContext)
-        .setListener { result, purchases ->
-            when (result.responseCode) {
-                BillingClient.BillingResponseCode.OK -> handleNewPurchases(purchases.orEmpty())
-                BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED -> syncPurchases()
-                BillingClient.BillingResponseCode.USER_CANCELED -> Unit
-                else -> notify { onBillingUnavailable() }
-            }
+    private val billingClient = newClient(appContext) { result, purchases ->
+        when (result.responseCode) {
+            BillingResponseCode.OK -> handleNewPurchases(purchases.orEmpty())
+            BillingResponseCode.ITEM_ALREADY_OWNED -> queryPurchases()
+            BillingResponseCode.USER_CANCELED -> Unit
+            else -> notify { onPurchaseFailed(BillingError.of(result.responseCode)) }
         }
-        .enablePendingPurchases()
-        .build()
+    }
 
-    /** Connects to Play, loads prices and restores owned purchases. */
-    fun start() {
-        if (billingClient.isReady) {
-            loadProducts()
-            syncPurchases()
-            return
-        }
+    private val waiting = mutableListOf<() -> Unit>()
+
+    /** Asks Play what it sells and at which price. */
+    fun loadProducts() = whenConnected(::queryProducts)
+
+    /** Brings the saved premium status in step with the Play account. */
+    fun syncPurchases() = whenConnected(::queryPurchases)
+
+    /** Main thread only. Actions asked for while connecting run once it succeeds. */
+    private fun whenConnected(action: () -> Unit) {
+        if (ended) return
+        if (billingClient.isReady) return action()
+        waiting += action
+        if (waiting.size > 1) return
         billingClient.startConnection(object : BillingClientStateListener {
             override fun onBillingSetupFinished(result: BillingResult) {
-                if (result.isOk()) {
-                    loadProducts()
-                    syncPurchases()
-                } else {
-                    notify { onBillingUnavailable() }
+                mainHandler.post {
+                    if (ended) return@post
+                    val actions = waiting.toList()
+                    waiting.clear()
+                    if (result.isOk()) actions.forEach { it() }
+                    else listener.onBillingError(BillingError.of(result.responseCode))
                 }
             }
 
-            // start() reconnects the next time the user buys or restores.
+            // The library reconnects by itself on the next request.
             override fun onBillingServiceDisconnected() {}
         })
     }
@@ -80,22 +123,25 @@ class BillingManager(
         billingClient.endConnection()
     }
 
-    /** Returns false when Play cannot sell this product right now. */
+    /** Opens Play's purchase sheet. Returns false when Play cannot sell this product right now. */
     fun buy(activity: Activity, productId: String): Boolean {
-        val details = products[productId]
-        if (details == null || !billingClient.isReady) return false
+        val details = products[productId] ?: return false
+        val product = BillingFlowParams.ProductDetailsParams.newBuilder()
+            .setProductDetails(details)
+            .apply { details.oneTimePurchaseOfferDetails?.offerToken?.let(::setOfferToken) }
+            .build()
         val flowParams = BillingFlowParams.newBuilder()
-            .setProductDetailsParamsList(
-                listOf(
-                    BillingFlowParams.ProductDetailsParams.newBuilder()
-                        .setProductDetails(details)
-                        .build()
-                )
-            ).build()
-        return billingClient.launchBillingFlow(activity, flowParams).isOk()
+            .setProductDetailsParamsList(listOf(product))
+            .build()
+        val result = billingClient.launchBillingFlow(activity, flowParams)
+        if (result.responseCode == BillingResponseCode.ITEM_ALREADY_OWNED) {
+            syncPurchases()
+            return true
+        }
+        return result.isOk()
     }
 
-    private fun loadProducts() {
+    private fun queryProducts() {
         val params = QueryProductDetailsParams.newBuilder()
             .setProductList(
                 productIds.map {
@@ -106,42 +152,46 @@ class BillingManager(
                 }
             ).build()
 
-        billingClient.queryProductDetailsAsync(params) { result, details ->
+        billingClient.queryProductDetailsAsync(params) { result, found ->
             if (result.isOk()) {
+                val details = found.productDetailsList
                 products = details.associateBy { it.productId }
                 val prices = details.mapNotNull { item ->
                     item.oneTimePurchaseOfferDetails?.let { item.productId to it.formattedPrice }
                 }.toMap()
                 notify { onProductsLoaded(prices) }
             } else {
-                notify { onBillingUnavailable() }
+                notify { onBillingError(BillingError.of(result.responseCode)) }
             }
         }
     }
 
-    private fun syncPurchases() {
+    private fun queryPurchases() {
         val params = QueryPurchasesParams.newBuilder()
             .setProductType(BillingClient.ProductType.INAPP)
             .build()
         billingClient.queryPurchasesAsync(params) { result, purchases ->
             if (result.isOk()) {
-                val owned = purchases.filter { it.isOwnedPremium() }
+                val owned = purchases.filter { it.isPremium() && it.isPaid() }
                 owned.forEach(::acknowledge)
+                // Also takes premium away again after a refund.
                 savePremium(owned.isNotEmpty())
-                notify { onPurchasesSynced(owned.isNotEmpty()) }
+                val isPending = purchases.any { it.isPremium() && it.isPending() }
+                notify { onPurchasesSynced(owned.isNotEmpty(), isPending) }
             } else {
-                notify { onBillingUnavailable() }
+                notify { onBillingError(BillingError.of(result.responseCode)) }
             }
         }
     }
 
     private fun handleNewPurchases(purchases: List<Purchase>) {
-        val owned = purchases.filter { it.isOwnedPremium() }
+        val premium = purchases.filter { it.isPremium() }
+        val owned = premium.filter { it.isPaid() }
         if (owned.isNotEmpty()) {
             owned.forEach(::acknowledge)
             savePremium(true)
             notify { onPurchased() }
-        } else if (purchases.any { it.purchaseState == Purchase.PurchaseState.PENDING }) {
+        } else if (premium.any { it.isPending() }) {
             notify { onPurchasePending() }
         }
     }
@@ -156,10 +206,11 @@ class BillingManager(
         billingClient.acknowledgePurchase(params) {}
     }
 
-    private fun Purchase.isOwnedPremium() =
-        purchaseState == Purchase.PurchaseState.PURCHASED && products.any { it in productIds }
+    private fun Purchase.isPremium() = products.any { it in productIds }
+    private fun Purchase.isPaid() = purchaseState == Purchase.PurchaseState.PURCHASED
+    private fun Purchase.isPending() = purchaseState == Purchase.PurchaseState.PENDING
 
-    private fun BillingResult.isOk() = responseCode == BillingClient.BillingResponseCode.OK
+    private fun BillingResult.isOk() = responseCode == BillingResponseCode.OK
 
     private fun notify(event: Listener.() -> Unit) {
         mainHandler.post { if (!ended) listener.event() }
@@ -174,8 +225,16 @@ class BillingManager(
         private const val PREF = "app"
         private const val KEY_PREMIUM = "premium"
 
+        /** Last status read from Play, so premium also works offline. */
         fun isPremium(context: Context): Boolean =
             context.getSharedPreferences(PREF, Context.MODE_PRIVATE)
                 .getBoolean(KEY_PREMIUM, false)
+
+        private fun createClient(context: Context, listener: PurchasesUpdatedListener): BillingClient =
+            BillingClient.newBuilder(context)
+                .setListener(listener)
+                .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
+                .enableAutoServiceReconnection()
+                .build()
     }
 }

@@ -1,6 +1,6 @@
 <resources>
-    <!-- Netora is dark-only: one navy/blue brand theme in every system mode. -->
-    <style name="Theme.Netora" parent="Theme.Material3.Dark.NoActionBar">
+    <!-- Follows the system: colors come from values and values-night. -->
+    <style name="Theme.Netora" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/primary</item>
         <item name="colorOnPrimary">@color/on_primary</item>
         <item name="colorPrimaryContainer">@color/primary_container</item>
@@ -26,8 +26,9 @@
     <!-- Android 11 and lower draw the splash from the window background. -->
     <style name="Theme.Netora.Splash">
         <item name="android:windowBackground">@drawable/bg_splash</item>
-        <item name="android:statusBarColor">@color/background</item>
-        <item name="android:navigationBarColor">@color/background</item>
+        <item name="android:statusBarColor">@color/brand_navy</item>
+        <item name="android:navigationBarColor">@color/brand_navy</item>
+        <item name="android:windowLightStatusBar">false</item>
     </style>
 
     <style name="Text.Title" parent="TextAppearance.Material3.TitleMedium">

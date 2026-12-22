@@ -61,6 +61,7 @@ class MainActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
         renderMore()
+        billing.syncPurchases()
     }
 
     override fun onDestroy() {
@@ -71,9 +72,8 @@ class MainActivity : BaseActivity() {
     /** Keeps the saved premium status in step with the Play account. */
     private fun setupBilling() {
         billing = BillingManager(this, object : BillingManager.Listener {
-            override fun onPurchasesSynced(isPremium: Boolean) = renderMore()
+            override fun onPurchasesSynced(isPremium: Boolean, isPending: Boolean) = renderMore()
         })
-        billing.start()
     }
 
     private fun setupTopActions() {

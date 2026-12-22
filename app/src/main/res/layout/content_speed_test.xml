@@ -48,12 +48,11 @@
             android:text="@string/action_start_test" />
     </LinearLayout>
 
-    <LinearLayout
+    <com.yourstudio.netoraanalyzer.ui.widget.AdaptiveRow
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/item_gap"
-        android:baselineAligned="false"
-        android:orientation="horizontal">
+        android:baselineAligned="false">
 
         <com.yourstudio.netoraanalyzer.ui.widget.MetricTileView
             android:id="@+id/tileDownload"
@@ -71,14 +70,13 @@
             android:layout_weight="1"
             app:metricLabel="@string/metric_upload"
             app:metricUnit="@string/unit_mbps" />
-    </LinearLayout>
+    </com.yourstudio.netoraanalyzer.ui.widget.AdaptiveRow>
 
-    <LinearLayout
+    <com.yourstudio.netoraanalyzer.ui.widget.AdaptiveRow
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/item_gap"
-        android:baselineAligned="false"
-        android:orientation="horizontal">
+        android:baselineAligned="false">
 
         <com.yourstudio.netoraanalyzer.ui.widget.MetricTileView
             android:id="@+id/tilePing"
@@ -105,7 +103,7 @@
             android:layout_weight="1"
             app:metricLabel="@string/metric_packet_loss"
             app:metricUnit="@string/unit_percent" />
-    </LinearLayout>
+    </com.yourstudio.netoraanalyzer.ui.widget.AdaptiveRow>
 
     <TextView
         android:layout_width="match_parent"

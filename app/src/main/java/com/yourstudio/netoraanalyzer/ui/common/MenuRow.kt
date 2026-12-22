@@ -6,6 +6,5 @@ data class MenuRow(
     @DrawableRes val icon: Int,
     val title: String,
     val subtitle: String,
-    val badge: String? = null,
     val onClick: (() -> Unit)? = null
 )

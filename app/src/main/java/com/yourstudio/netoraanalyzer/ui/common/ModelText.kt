@@ -3,6 +3,7 @@ package com.yourstudio.netoraanalyzer.ui.common
 import androidx.annotation.ColorRes
 import androidx.annotation.StringRes
 import com.yourstudio.netoraanalyzer.R
+import com.yourstudio.netoraanalyzer.base.BillingError
 import com.yourstudio.netoraanalyzer.model.BufferbloatGrade
 import com.yourstudio.netoraanalyzer.model.ConnectionState
 import com.yourstudio.netoraanalyzer.model.SignalQuality
@@ -51,4 +52,12 @@ val BufferbloatGrade.color: Int
         BufferbloatGrade.B -> R.color.signal_good
         BufferbloatGrade.C -> R.color.signal_fair
         BufferbloatGrade.D, BufferbloatGrade.F -> R.color.signal_weak
+    }
+
+@get:StringRes
+val BillingError.label: Int
+    get() = when (this) {
+        BillingError.OFFLINE -> R.string.billing_offline
+        BillingError.UNAVAILABLE -> R.string.billing_unavailable
+        BillingError.FAILED -> R.string.billing_failed
     }

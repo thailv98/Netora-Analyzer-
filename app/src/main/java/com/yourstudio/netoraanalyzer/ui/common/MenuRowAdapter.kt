@@ -18,7 +18,6 @@ class MenuRowAdapter(
         val icon: ImageView = v.findViewById(R.id.imgIcon)
         val title: TextView = v.findViewById(R.id.txtTitle)
         val subtitle: TextView = v.findViewById(R.id.txtSubtitle)
-        val badge: TextView = v.findViewById(R.id.txtBadge)
         val chevron: View = v.findViewById(R.id.imgChevron)
     }
 
@@ -39,9 +38,7 @@ class MenuRowAdapter(
         h.icon.setImageResource(row.icon)
         h.title.text = row.title
         h.subtitle.text = row.subtitle
-        h.badge.text = row.badge
-        h.badge.isVisible = row.badge != null
-        h.chevron.isVisible = row.onClick != null && row.badge == null
+        h.chevron.isVisible = row.onClick != null
         h.itemView.setOnClickListener(row.onClick?.let { action -> View.OnClickListener { action() } })
         h.itemView.isClickable = row.onClick != null
     }

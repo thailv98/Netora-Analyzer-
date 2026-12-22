@@ -60,11 +60,19 @@ class UtilityActivity : BaseActivity() {
         progressBar = findViewById(R.id.barUtility)
         findViewById<TextInputLayout>(R.id.editTargetLayout).apply {
             isVisible = utility != Utility.DEVICE_SCAN
-            setHint(if (utility == Utility.IP_INFO) R.string.utility_ip_hint else R.string.utility_host_hint)
+            setHint(
+                when (utility) {
+                    Utility.IP_INFO -> R.string.utility_ip_hint
+                    Utility.PORT_CHECK -> R.string.utility_device_hint
+                    else -> R.string.utility_host_hint
+                }
+            )
         }
         editTarget.setOnEditorActionListener { _, action, _ ->
-            if (action == EditorInfo.IME_ACTION_DONE) start()
-            action == EditorInfo.IME_ACTION_DONE
+            // Enter on a hardware keyboard arrives without an action.
+            val isSubmit = action == EditorInfo.IME_ACTION_DONE || action == EditorInfo.IME_NULL
+            if (isSubmit) start()
+            isSubmit
         }
         btnRun.setOnClickListener {
             if (viewModel.state.value is UtilityUiState.Running) viewModel.cancel() else start()

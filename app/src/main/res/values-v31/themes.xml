@@ -1,6 +1,6 @@
 <resources>
     <style name="Theme.Netora.Splash">
-        <item name="android:windowSplashScreenBackground">@color/background</item>
+        <item name="android:windowSplashScreenBackground">@color/brand_navy</item>
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
         <item name="android:windowBackground">@color/background</item>
     </style>

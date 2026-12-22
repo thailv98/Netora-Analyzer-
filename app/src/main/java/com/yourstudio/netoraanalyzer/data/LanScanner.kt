@@ -9,9 +9,7 @@ import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import java.io.IOException
-import java.net.ConnectException
 import java.net.InetAddress
-import java.net.InetSocketAddress
 import java.net.NetworkInterface
 import java.net.Socket
 import java.util.concurrent.atomic.AtomicInteger
@@ -22,10 +20,12 @@ import java.util.concurrent.atomic.AtomicInteger
  */
 class LanScanner(
     private val networkInterface: NetworkInterface?,
-    private val newSocket: () -> Socket,
+    newSocket: () -> Socket,
     /** Names an address, or returns null. */
     private val nameOf: suspend (InetAddress) -> String?
 ) {
+    private val ports = PortProbe(newSocket)
+
     data class Device(val address: InetAddress, val name: String?)
 
     class Progress(val fraction: Float, val found: Device?)
@@ -51,17 +51,10 @@ class LanScanner(
                 false
             }
         }
-        return answersPing || PORTS.any { port -> runInterruptible(Dispatchers.IO) { answersTcp(address, port) } }
-    }
-
-    /** Refusing a connection takes a device just as much as accepting it does. */
-    private fun answersTcp(address: InetAddress, port: Int): Boolean = try {
-        newSocket().use { it.connect(InetSocketAddress(address, port), TCP_TIMEOUT_MS) }
-        true
-    } catch (e: ConnectException) {
-        e.message.orEmpty().contains("refused", ignoreCase = true)
-    } catch (_: IOException) {
-        false
+        return answersPing || PORTS.any { port ->
+            // Refusing a connection takes a device just as much as accepting it does.
+            runInterruptible(Dispatchers.IO) { ports.connect(address, port, TCP_TIMEOUT_MS) } != PortProbe.State.SILENT
+        }
     }
 
     companion object {
