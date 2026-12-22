@@ -29,11 +29,7 @@ abstract class BaseToolActivity(
     private val viewModel: ToolViewModel by viewModels {
         viewModelFactory {
             initializer {
-                ToolViewModel(
-                    tool,
-                    Repositories.network(applicationContext),
-                    Repositories.measurements
-                )
+                ToolViewModel(tool, Repositories.network(applicationContext))
             }
         }
     }
@@ -51,6 +47,8 @@ abstract class BaseToolActivity(
 
     private lateinit var statePanel: StatePanel
 
+    protected val isReady: Boolean get() = viewModel.state.value == ToolUiState.READY
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_tool)
@@ -66,6 +64,12 @@ abstract class BaseToolActivity(
         viewModel.onLocationPermissionChecked(LocationPermission.isGranted(this))
     }
 
+    /** Called whenever the tool may start or has to stop measuring, and each time it is shown again. */
+    protected open fun onReadyChanged(ready: Boolean) {}
+
+    protected fun requestLocationPermission() =
+        permissionRequest.launch(LocationPermission.PERMISSIONS)
+
     private fun render(state: ToolUiState) {
         when (state) {
             ToolUiState.LOADING -> statePanel.showLoading()
@@ -73,8 +77,22 @@ abstract class BaseToolActivity(
                 R.drawable.ic_location,
                 getString(R.string.state_permission_title),
                 getString(R.string.state_permission_message),
-                R.string.action_grant_permission
-            ) { permissionRequest.launch(LocationPermission.PERMISSIONS) }
+                R.string.action_grant_permission,
+                ::requestLocationPermission
+            )
+            ToolUiState.WIFI_DISABLED -> statePanel.show(
+                R.drawable.ic_wifi_off,
+                getString(R.string.state_wifi_off_title),
+                getString(R.string.state_wifi_off_message, getString(tool.title)),
+                R.string.action_wifi_settings,
+                ::openWifiSettings
+            )
+            ToolUiState.LOCATION_DISABLED -> statePanel.show(
+                R.drawable.ic_location,
+                getString(R.string.state_location_off_title),
+                getString(R.string.state_location_off_message),
+                R.string.action_location_settings
+            ) { openExternal(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)) }
             ToolUiState.WIFI_REQUIRED -> statePanel.show(
                 R.drawable.ic_wifi_off,
                 getString(R.string.state_wifi_title),
@@ -94,12 +112,9 @@ abstract class BaseToolActivity(
                 getString(R.string.state_unavailable_title),
                 getString(R.string.state_unavailable_message, getString(tool.title))
             )
-            ToolUiState.EMPTY -> statePanel.show(
-                tool.icon,
-                getString(R.string.state_empty_title),
-                getString(R.string.state_empty_message)
-            )
+            ToolUiState.READY -> statePanel.hide()
         }
+        onReadyChanged(state == ToolUiState.READY)
     }
 
     private fun openWifiSettings() = openExternal(Intent(Settings.ACTION_WIFI_SETTINGS))

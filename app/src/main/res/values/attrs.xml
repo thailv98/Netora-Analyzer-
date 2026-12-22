@@ -8,6 +8,7 @@
         <attr name="gaugeUnit" format="string|reference" />
         <attr name="gaugeMin" format="float" />
         <attr name="gaugeMax" format="float" />
+        <attr name="gaugeLogarithmic" format="boolean" />
     </declare-styleable>
     <declare-styleable name="PlotGridView">
         <attr name="plotColumns" format="integer" />

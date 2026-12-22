@@ -24,4 +24,10 @@
         android:ellipsize="end"
         android:maxLines="1"
         android:textAppearance="@style/TextAppearance.Material3.TitleLarge" />
+
+    <ImageButton
+        android:id="@+id/btnToolbarAction"
+        style="@style/Widget.Netora.IconButton"
+        android:visibility="gone"
+        app:tint="@color/text_secondary" />
 </LinearLayout>

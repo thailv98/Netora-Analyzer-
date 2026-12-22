@@ -19,6 +19,14 @@
             app:gaugeMax="-30"
             app:gaugeMin="-100"
             app:gaugeUnit="@string/unit_dbm" />
+
+        <TextView
+            android:id="@+id/txtSignalQuality"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:visibility="gone"
+            android:textAppearance="@style/Text.Title" />
     </LinearLayout>
 
     <LinearLayout
@@ -53,6 +61,56 @@
             android:layout_weight="1"
             app:metricLabel="@string/metric_maximum"
             app:metricUnit="@string/unit_dbm" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/bg_card"
+        android:orientation="vertical"
+        android:padding="@dimen/card_padding">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/signal_last_minute"
+            android:textAppearance="@style/Text.Title" />
+
+        <com.yourstudio.netoraanalyzer.ui.widget.PlotGridView
+            android:id="@+id/plotSignal"
+            android:layout_width="match_parent"
+            android:layout_height="140dp"
+            android:layout_marginTop="12dp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/bg_card"
+        android:orientation="vertical"
+        android:padding="@dimen/card_padding">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/signal_connection"
+            android:textAppearance="@style/Text.Title" />
+
+        <com.yourstudio.netoraanalyzer.ui.widget.DetailListView
+            android:id="@+id/listLink"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp" />
+
+        <Button
+            android:id="@+id/btnShowName"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/signal_show_name"
+            android:visibility="gone" />
     </LinearLayout>
 
     <LinearLayout

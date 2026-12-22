@@ -23,6 +23,7 @@ import com.yourstudio.netoraanalyzer.ui.common.MenuRow
 import com.yourstudio.netoraanalyzer.ui.common.MenuRowAdapter
 import com.yourstudio.netoraanalyzer.ui.common.observe
 import com.yourstudio.netoraanalyzer.ui.history.HistoryActivity
+import com.yourstudio.netoraanalyzer.ui.network.NetworkInfoActivity
 import com.yourstudio.netoraanalyzer.ui.premium.PremiumActivity
 import com.yourstudio.netoraanalyzer.ui.settings.AboutActivity
 import com.yourstudio.netoraanalyzer.ui.settings.SettingsActivity
@@ -76,6 +77,7 @@ class MainActivity : BaseActivity() {
     private fun setupTopActions() {
         findViewById<View>(R.id.btnPremium).setOnClickListener { open(PremiumActivity::class.java) }
         findViewById<View>(R.id.btnSettings).setOnClickListener { open(SettingsActivity::class.java) }
+        findViewById<View>(R.id.btnNetworkInfo).setOnClickListener { open(NetworkInfoActivity::class.java) }
         findViewById<View>(R.id.btnWifiSettings).setOnClickListener {
             openExternal(Intent(Settings.ACTION_WIFI_SETTINGS))
         }

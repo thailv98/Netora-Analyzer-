@@ -11,6 +11,7 @@ import android.view.View
 import androidx.core.content.ContextCompat
 import androidx.core.content.withStyledAttributes
 import com.yourstudio.netoraanalyzer.R
+import kotlin.math.ln
 import kotlin.math.min
 import kotlin.math.roundToInt
 
@@ -27,7 +28,16 @@ class GaugeView @JvmOverloads constructor(
             invalidate()
         }
 
+    /** Overrides the rounded value in the middle, for readings that need decimals. */
+    var valueText: String? = null
+        set(value) {
+            field = value
+            updateDescription()
+            invalidate()
+        }
+
     private var unit = ""
+    private var isLogarithmic = false
     private var minValue = 0f
     private var maxValue = 100f
 
@@ -59,13 +69,24 @@ class GaugeView @JvmOverloads constructor(
             unit = getString(R.styleable.GaugeView_gaugeUnit).orEmpty()
             minValue = getFloat(R.styleable.GaugeView_gaugeMin, minValue)
             maxValue = getFloat(R.styleable.GaugeView_gaugeMax, maxValue)
+            isLogarithmic = getBoolean(R.styleable.GaugeView_gaugeLogarithmic, false)
         }
         updateDescription()
     }
 
     private fun updateDescription() {
-        contentDescription = value?.let { "${it.roundToInt()} $unit" }
+        contentDescription = displayText()?.let { "$it $unit" }
             ?: context.getString(R.string.no_reading)
+    }
+
+    private fun displayText(): String? = value?.let { valueText ?: it.roundToInt().toString() }
+
+    /** Share of the arc to fill; the logarithmic scale keeps slow speeds readable. */
+    private fun fractionOf(reading: Float): Float {
+        val offset = (reading - minValue).coerceAtLeast(0f)
+        val range = maxValue - minValue
+        val fraction = if (isLogarithmic) ln(1 + offset) / ln(1 + range) else offset / range
+        return fraction.coerceIn(0f, 1f)
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
@@ -93,8 +114,7 @@ class GaugeView @JvmOverloads constructor(
         canvas.rotate(START_ANGLE, cx, cy)
         canvas.drawArc(arc, 0f, SWEEP, false, trackPaint)
         value?.let {
-            val fraction = ((it - minValue) / (maxValue - minValue)).coerceIn(0f, 1f)
-            canvas.drawArc(arc, 0f, SWEEP * fraction, false, valuePaint)
+            canvas.drawArc(arc, 0f, SWEEP * fractionOf(it), false, valuePaint)
         }
         val inner = radius - trackPaint.strokeWidth
         for (i in 0..TICKS) {
@@ -103,7 +123,7 @@ class GaugeView @JvmOverloads constructor(
         }
         canvas.restore()
 
-        val text = value?.roundToInt()?.toString() ?: context.getString(R.string.no_value)
+        val text = displayText() ?: context.getString(R.string.no_value)
         canvas.drawText(text, cx, cy + textPaint.textSize * 0.3f, textPaint)
         canvas.drawText(unit, cx, cy + textPaint.textSize * 0.3f + unitPaint.textSize * 1.8f, unitPaint)
     }

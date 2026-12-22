@@ -16,9 +16,36 @@
             android:id="@+id/gaugeSpeed"
             android:layout_width="match_parent"
             android:layout_height="220dp"
+            app:gaugeLogarithmic="true"
             app:gaugeMax="1000"
             app:gaugeMin="0"
             app:gaugeUnit="@string/unit_mbps" />
+
+        <TextView
+            android:id="@+id/txtTestPhase"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:accessibilityLiveRegion="polite"
+            android:gravity="center"
+            android:text="@string/speed_idle"
+            android:textAppearance="@style/Text.Body" />
+
+        <com.google.android.material.progressindicator.LinearProgressIndicator
+            android:id="@+id/barTestProgress"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginVertical="12dp"
+            android:max="100"
+            android:visibility="invisible"
+            app:trackColor="@color/surface_high"
+            app:trackCornerRadius="2dp" />
+
+        <Button
+            android:id="@+id/btnStartTest"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:enabled="false"
+            android:text="@string/action_start_test" />
     </LinearLayout>
 
     <LinearLayout
@@ -69,5 +96,21 @@
             android:layout_weight="1"
             app:metricLabel="@string/metric_jitter"
             app:metricUnit="@string/unit_ms" />
+
+        <com.yourstudio.netoraanalyzer.ui.widget.MetricTileView
+            android:id="@+id/tileLoss"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/item_gap"
+            android:layout_weight="1"
+            app:metricLabel="@string/metric_packet_loss"
+            app:metricUnit="@string/unit_percent" />
     </LinearLayout>
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="@string/speed_notice"
+        android:textAppearance="@style/Text.Caption" />
 </LinearLayout>

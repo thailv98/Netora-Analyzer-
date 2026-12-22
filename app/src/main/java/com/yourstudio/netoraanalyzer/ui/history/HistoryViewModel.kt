@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import com.yourstudio.netoraanalyzer.data.HistoryRepository
 import com.yourstudio.netoraanalyzer.model.HistoryEntry
 import com.yourstudio.netoraanalyzer.model.ToolType
@@ -17,7 +18,7 @@ data class HistoryUiState(
     val entries: List<HistoryEntry>? = null
 )
 
-class HistoryViewModel(repository: HistoryRepository) : ViewModel() {
+class HistoryViewModel(private val repository: HistoryRepository) : ViewModel() {
 
     private val filter = MutableStateFlow<ToolType?>(null)
 
@@ -29,5 +30,13 @@ class HistoryViewModel(repository: HistoryRepository) : ViewModel() {
     /** Null shows every tool. */
     fun setFilter(tool: ToolType?) {
         filter.value = tool
+    }
+
+    fun delete(entry: HistoryEntry) {
+        viewModelScope.launch { repository.delete(entry.id) }
+    }
+
+    fun clear() {
+        viewModelScope.launch { repository.clear() }
     }
 }

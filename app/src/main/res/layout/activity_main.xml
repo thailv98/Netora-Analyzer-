@@ -124,14 +124,31 @@
                     </LinearLayout>
                 </LinearLayout>
 
-                <Button
-                    android:id="@+id/btnWifiSettings"
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
-                    android:backgroundTint="@color/on_primary"
-                    android:text="@string/action_wifi_settings"
-                    android:textColor="#0B3B78" />
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/btnNetworkInfo"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:backgroundTint="@color/on_primary"
+                        android:text="@string/action_network_details"
+                        android:textColor="#0B3B78" />
+
+                    <Button
+                        android:id="@+id/btnWifiSettings"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:layout_weight="1"
+                        android:backgroundTint="@color/on_primary"
+                        android:text="@string/action_wifi_settings"
+                        android:textColor="#0B3B78" />
+                </LinearLayout>
             </LinearLayout>
 
             <!-- TOOLS -->

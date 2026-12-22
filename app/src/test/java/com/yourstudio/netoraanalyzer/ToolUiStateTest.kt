@@ -1,60 +1,62 @@
 package com.yourstudio.netoraanalyzer
 
-import com.yourstudio.netoraanalyzer.data.UnavailableMeasurementRepository
 import com.yourstudio.netoraanalyzer.model.ConnectionState
+import com.yourstudio.netoraanalyzer.model.DeviceStatus
 import com.yourstudio.netoraanalyzer.model.ToolType
 import com.yourstudio.netoraanalyzer.model.ToolUiState
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Test
 
 class ToolUiStateTest {
 
-    private fun resolve(
-        tool: ToolType,
-        connection: ConnectionState = ConnectionState.WIFI,
-        hasLocation: Boolean = true,
-        isSupported: Boolean = true
-    ) = ToolUiState.resolve(tool, connection, hasLocation, isSupported)
+    private val online = DeviceStatus(
+        connection = ConnectionState.WIFI,
+        isWifiEnabled = true,
+        isWifiConnected = true,
+        isLocationEnabled = true
+    )
+    private val mobileOnly = online.copy(connection = ConnectionState.CELLULAR, isWifiConnected = false)
+
+    private fun resolve(tool: ToolType, status: DeviceStatus = online, hasPermission: Boolean = true) =
+        ToolUiState.resolve(tool, status, hasPermission)
 
     @Test
-    fun permissionIsAskedBeforeAnythingElse() {
+    fun analyzerNeedsPermissionThenWifiThenLocationServices() {
+        val off = online.copy(isWifiEnabled = false, isLocationEnabled = false)
+        assertEquals(ToolUiState.PERMISSION_REQUIRED, resolve(ToolType.WIFI_ANALYZER, off, hasPermission = false))
+        assertEquals(ToolUiState.WIFI_DISABLED, resolve(ToolType.WIFI_ANALYZER, off))
+        assertEquals(ToolUiState.LOCATION_DISABLED, resolve(ToolType.WIFI_ANALYZER, off.copy(isWifiEnabled = true)))
+    }
+
+    @Test
+    fun analyzerWorksWithoutBeingConnected() {
+        assertEquals(ToolUiState.READY, resolve(ToolType.WIFI_ANALYZER, mobileOnly))
+    }
+
+    @Test
+    fun signalMeterNeedsAnAssociationButNoPermission() {
+        assertEquals(ToolUiState.WIFI_REQUIRED, resolve(ToolType.SIGNAL_METER, mobileOnly))
+        assertEquals(ToolUiState.READY, resolve(ToolType.SIGNAL_METER, hasPermission = false))
+        // WiFi without internet: traffic uses mobile data, but the signal is still measurable.
         assertEquals(
-            ToolUiState.PERMISSION_REQUIRED,
-            resolve(ToolType.HEATMAP, ConnectionState.OFFLINE, hasLocation = false, isSupported = false)
+            ToolUiState.READY,
+            resolve(ToolType.SIGNAL_METER, online.copy(connection = ConnectionState.CELLULAR))
         )
     }
 
     @Test
-    fun toolsThatDoNotReadScansNeverAskForLocation() {
-        listOf(ToolType.SPEED_TEST, ToolType.SIGNAL_METER, ToolType.NETWORK_TOOLS).forEach {
-            assertEquals(ToolUiState.EMPTY, resolve(it, hasLocation = false))
-        }
-    }
-
-    @Test
-    fun wirelessToolsRequireWifi() {
+    fun speedTestAcceptsAnyNetwork() {
+        assertEquals(ToolUiState.READY, resolve(ToolType.SPEED_TEST, mobileOnly, hasPermission = false))
         assertEquals(
-            ToolUiState.WIFI_REQUIRED,
-            resolve(ToolType.SIGNAL_METER, ConnectionState.CELLULAR)
+            ToolUiState.OFFLINE,
+            resolve(ToolType.SPEED_TEST, online.copy(connection = ConnectionState.OFFLINE))
         )
     }
 
     @Test
-    fun otherToolsAcceptAnyConnectionButNotOffline() {
-        assertEquals(ToolUiState.EMPTY, resolve(ToolType.SPEED_TEST, ConnectionState.CELLULAR))
-        assertEquals(ToolUiState.OFFLINE, resolve(ToolType.SPEED_TEST, ConnectionState.OFFLINE))
-    }
-
-    @Test
-    fun noToolClaimsToMeasureInThisVersion() {
-        val measurements = UnavailableMeasurementRepository()
-        ToolType.entries.forEach {
-            assertFalse(measurements.isSupported(it))
-            assertEquals(
-                ToolUiState.NOT_AVAILABLE,
-                resolve(it, isSupported = measurements.isSupported(it))
-            )
+    fun unfinishedToolsNeverAskForAccess() {
+        listOf(ToolType.HEATMAP, ToolType.DEAD_ZONE).forEach {
+            assertEquals(ToolUiState.NOT_AVAILABLE, resolve(it, hasPermission = false))
         }
     }
 }

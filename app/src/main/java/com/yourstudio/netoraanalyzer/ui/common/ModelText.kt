@@ -1,0 +1,34 @@
+package com.yourstudio.netoraanalyzer.ui.common
+
+import androidx.annotation.ColorRes
+import androidx.annotation.StringRes
+import com.yourstudio.netoraanalyzer.R
+import com.yourstudio.netoraanalyzer.model.ConnectionState
+import com.yourstudio.netoraanalyzer.model.SignalQuality
+
+@get:StringRes
+val ConnectionState.label: Int
+    get() = when (this) {
+        ConnectionState.WIFI -> R.string.network_wifi
+        ConnectionState.CELLULAR -> R.string.network_cellular
+        ConnectionState.OTHER -> R.string.network_other
+        ConnectionState.OFFLINE -> R.string.conn_offline
+    }
+
+@get:StringRes
+val SignalQuality.label: Int
+    get() = when (this) {
+        SignalQuality.EXCELLENT -> R.string.signal_excellent
+        SignalQuality.GOOD -> R.string.signal_good
+        SignalQuality.FAIR -> R.string.signal_fair
+        SignalQuality.WEAK -> R.string.signal_weak
+    }
+
+@get:ColorRes
+val SignalQuality.color: Int
+    get() = when (this) {
+        SignalQuality.EXCELLENT -> R.color.signal_excellent
+        SignalQuality.GOOD -> R.color.signal_good
+        SignalQuality.FAIR -> R.color.signal_fair
+        SignalQuality.WEAK -> R.color.signal_weak
+    }

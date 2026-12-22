@@ -68,8 +68,6 @@
     <string name="state_offline_message">Connect to a network to use this tool.</string>
     <string name="state_unavailable_title">Measurements coming soon</string>
     <string name="state_unavailable_message">%1$s can\'t take live readings in this version. Netora only shows real measurements, so values stay blank until then.</string>
-    <string name="state_empty_title">No measurements yet</string>
-    <string name="state_empty_message">Your results will appear here.</string>
     <string name="permission_blocked_title">Location access is blocked</string>
     <string name="permission_blocked_message">Open the app settings, choose Permissions, then allow precise location to use this tool.</string>
     <string name="no_value" translatable="false">—</string>
@@ -83,7 +81,7 @@
     <string name="wifi_channels">Channel usage</string>
     <string name="wifi_channels_axes">Signal (dBm) by channel</string>
     <string name="wifi_networks">Networks</string>
-    <string name="wifi_networks_empty">No networks scanned yet</string>
+    <string name="wifi_networks_empty">Not scanned yet</string>
 
     <!-- Metrics -->
     <string name="metric_download">Download</string>
@@ -141,14 +139,11 @@
     <string name="net_ports">Port check</string>
     <string name="net_ports_summary">See which ports are open</string>
     <string name="net_ports_details">Checks whether common service ports on one of your own devices accept connections.</string>
-    <string name="net_ip">IP information</string>
-    <string name="net_ip_summary">Local address, gateway and DNS</string>
-    <string name="net_ip_details">Shows the addresses your current network assigned to this device.</string>
 
     <!-- History -->
     <string name="filter_all">All</string>
     <string name="history_empty_title">No history yet</string>
-    <string name="history_empty_message">Results you save from the tools will appear here.</string>
+    <string name="history_empty_message">Your speed test results will appear here.</string>
     <string name="history_empty_filtered">There are no saved results for %1$s.</string>
     <string name="history_row">%1$s • %2$s</string>
 
@@ -167,7 +162,7 @@
     <!-- Settings -->
     <string name="settings_location">Location access</string>
     <string name="settings_location_granted">Allowed</string>
-    <string name="settings_location_missing">Not allowed. Needed by the WiFi tools</string>
+    <string name="settings_location_missing">Not allowed. Needed to scan WiFi networks</string>
     <string name="settings_wifi_summary">Choose a network</string>
     <string name="settings_restore">Restore purchases</string>
     <string name="settings_restore_summary">Check your Google Play account</string>
@@ -179,7 +174,7 @@
     <string name="restore_done">Premium restored</string>
     <string name="restore_none">No purchases found on this Google Play account</string>
     <string name="restore_failed">Couldn\'t reach Google Play. Try again later.</string>
-    <string name="privacy_message">Netora checks whether this device is connected to a network, and saves on this device whether you own premium.\n\nAndroid groups WiFi details with location, so some tools ask for location access. This version does not read, store or send your location.\n\nPurchases are handled by Google Play.</string>
+    <string name="privacy_message">WiFi scans, signal readings and network details stay on this device and are not saved.\n\nAndroid groups WiFi details with location, so scanning asks for location access. Netora does not read your position.\n\nA speed test exchanges data with Cloudflare servers, which see your IP address. Results are saved in the app, and Android may include them in your device backup. You can delete them in History.\n\nPurchases are handled by Google Play.</string>
     <string name="support_email" translatable="false">lethai12h@gmail.com</string>
     <string name="support_subject">Netora Analyzer support</string>
 
@@ -189,4 +184,116 @@
     <string name="about_message">Netora Analyzer brings WiFi analysis, speed testing, signal mapping and network diagnostics together in one app.</string>
     <string name="about_honesty">It never shows simulated values. When something can\'t be measured, the reading stays blank.</string>
     <string name="about_icons">Interface icons: Material Design Icons by Pictogrammers (Apache 2.0).</string>
+
+    <!-- Values -->
+    <string name="value_mbps">%1$s Mbps</string>
+    <string name="value_ms">%1$s ms</string>
+    <string name="value_percent">%1$s%%</string>
+    <string name="value_dbm">%1$d dBm</string>
+    <string name="value_mhz">%1$d MHz</string>
+    <string name="value_not_supported">Not supported by this network</string>
+    <string name="detail_line">%1$s: %2$s</string>
+    <string name="yes">Yes</string>
+    <string name="no">No</string>
+    <string name="network_wifi">WiFi</string>
+    <string name="network_cellular">Mobile data</string>
+    <string name="network_other">Other</string>
+
+    <!-- Tool requirements -->
+    <string name="action_location_settings">Location settings</string>
+    <string name="state_wifi_off_title">WiFi is off</string>
+    <string name="state_wifi_off_message">Turn on WiFi to use %1$s.</string>
+    <string name="state_location_off_title">Location is off</string>
+    <string name="state_location_off_message">Android only shares nearby WiFi networks while the device\'s location setting is on.</string>
+
+    <!-- WiFi scan -->
+    <string name="action_scan">Scan</string>
+    <string name="wifi_scanning">Scanning…</string>
+    <string name="wifi_scan_time">Last seen at %1$s</string>
+    <string name="wifi_scan_limited">No new scan. Android limits how often apps can scan. Showing results from %1$s.</string>
+    <string name="wifi_scan_limited_empty">Android limits how often apps can scan. Try again in a minute.</string>
+    <string name="wifi_networks_count">Networks (%1$d)</string>
+    <string name="wifi_band_empty">No %1$s networks found</string>
+    <string name="wifi_band_unsupported">This device does not support %1$s</string>
+    <string name="wifi_quietest">Quietest channel: %1$d\nCompared with %2$s</string>
+    <string name="wifi_hidden">Hidden network</string>
+    <string name="wifi_connected">Connected</string>
+    <string name="wifi_radio">Channel %1$d • %2$d MHz • %3$d MHz wide • %4$s</string>
+    <string name="wifi_no_overlap">No overlapping networks</string>
+    <plurals name="wifi_overlap">
+        <item quantity="one">Overlaps with %1$d network</item>
+        <item quantity="other">Overlaps with %1$d networks</item>
+    </plurals>
+    <plurals name="wifi_plot_description">
+        <item quantity="one">Channel chart: %1$d network on %2$s</item>
+        <item quantity="other">Channel chart: %1$d networks on %2$s</item>
+    </plurals>
+
+    <!-- Signal Meter -->
+    <string name="signal_unavailable">Waiting for a reading</string>
+    <string name="signal_last_minute">Last 60 seconds</string>
+    <string name="signal_connection">Connection details</string>
+    <string name="signal_show_name">Allow location access to show the network name</string>
+    <string name="link_name">Network name</string>
+    <string name="link_name_hidden">Hidden by Android</string>
+    <string name="link_bssid">Access point (BSSID)</string>
+    <string name="link_signal">Signal</string>
+    <string name="link_speed">Link speed</string>
+    <string name="link_tx">Transmit rate</string>
+    <string name="link_rx">Receive rate</string>
+    <string name="link_frequency">Frequency</string>
+    <string name="link_band">Band</string>
+    <string name="link_channel">Channel</string>
+    <string name="link_standard">Standard</string>
+
+    <!-- Speed Test -->
+    <string name="action_start_test">Start test</string>
+    <string name="action_stop_test">Stop</string>
+    <string name="action_test_again">Test again</string>
+    <string name="metric_packet_loss">Packet loss</string>
+    <string name="unit_percent" translatable="false">%</string>
+    <string name="speed_idle">Ready to test</string>
+    <string name="speed_phase_latency">Measuring ping…</string>
+    <string name="speed_phase_download">Testing download…</string>
+    <string name="speed_phase_upload">Testing upload…</string>
+    <string name="speed_done">Test complete. Saved to History.</string>
+    <string name="speed_failed_network">The connection to the test server failed. Check your network and try again.</string>
+    <string name="speed_failed_busy">The test server is limiting requests from your network. Try again in a few minutes.</string>
+    <string name="speed_failed_interrupted">The test stopped because you left the screen.</string>
+    <string name="speed_metered_title">Use metered data?</string>
+    <string name="speed_metered_message">This connection may charge for data. One test can use about 100 MB.</string>
+    <string name="speed_notice">Tests run against Cloudflare servers, which see your IP address. One test uses up to about 300 MB on WiFi, or 100 MB on a metered connection. Packet loss stays blank when your network blocks ping.</string>
+
+    <!-- Network information -->
+    <string name="title_network_info">Network information</string>
+    <string name="network_info_summary">IP address, gateway and DNS</string>
+    <string name="action_network_details">Details</string>
+    <string name="net_offline_message">Connect to a network to see its details.</string>
+    <string name="net_section_connection">Connection</string>
+    <string name="net_section_addresses">Addresses</string>
+    <string name="net_wifi_status">Status</string>
+    <string name="net_wifi_off">Off</string>
+    <string name="net_wifi_connected">Connected</string>
+    <string name="net_wifi_not_connected">On, not connected</string>
+    <string name="net_type">Network type</string>
+    <string name="net_internet">Internet access</string>
+    <string name="net_internet_ok">Confirmed</string>
+    <string name="net_internet_missing">Not confirmed</string>
+    <string name="net_metered">Metered</string>
+    <string name="net_vpn">VPN</string>
+    <string name="net_ipv4">IPv4 address</string>
+    <string name="net_ipv6">IPv6 address</string>
+    <string name="net_gateway">Gateway</string>
+    <string name="net_dns_servers">DNS servers</string>
+    <string name="net_private_dns">Private DNS</string>
+    <string name="net_interface">Interface</string>
+    <string name="net_mtu">MTU</string>
+
+    <!-- Saved results -->
+    <string name="action_cancel">Cancel</string>
+    <string name="action_delete">Delete</string>
+    <string name="history_speed">↓ %1$s  ↑ %2$s Mbps</string>
+    <string name="history_date">Date</string>
+    <string name="history_clear">Delete all history</string>
+    <string name="history_clear_message">This permanently deletes all saved results.</string>
 </resources>
