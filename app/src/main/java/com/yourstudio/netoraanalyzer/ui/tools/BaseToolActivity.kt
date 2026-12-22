@@ -107,11 +107,6 @@ abstract class BaseToolActivity(
                 R.string.action_wifi_settings,
                 ::openWifiSettings
             )
-            ToolUiState.NOT_AVAILABLE -> statePanel.show(
-                R.drawable.ic_pending,
-                getString(R.string.state_unavailable_title),
-                getString(R.string.state_unavailable_message, getString(tool.title))
-            )
             ToolUiState.READY -> statePanel.hide()
         }
         onReadyChanged(state == ToolUiState.READY)

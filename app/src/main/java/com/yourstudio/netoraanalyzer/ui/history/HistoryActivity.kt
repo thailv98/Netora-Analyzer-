@@ -1,5 +1,7 @@
 package com.yourstudio.netoraanalyzer.ui.history
 
+import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.ImageButton
@@ -17,26 +19,31 @@ import com.yourstudio.netoraanalyzer.base.BaseActivity
 import com.yourstudio.netoraanalyzer.data.Repositories
 import com.yourstudio.netoraanalyzer.model.HistoryEntry
 import com.yourstudio.netoraanalyzer.model.ToolType
-import com.yourstudio.netoraanalyzer.ui.common.Format
 import com.yourstudio.netoraanalyzer.ui.common.MenuRow
 import com.yourstudio.netoraanalyzer.ui.common.MenuRowAdapter
 import com.yourstudio.netoraanalyzer.ui.common.StatePanel
-import com.yourstudio.netoraanalyzer.ui.common.label
 import com.yourstudio.netoraanalyzer.ui.common.observe
-import java.text.DateFormat
-import java.util.Date
+import com.yourstudio.netoraanalyzer.ui.tools.HeatmapEditorActivity
 
 class HistoryActivity : BaseActivity() {
 
     private val viewModel: HistoryViewModel by viewModels {
-        viewModelFactory { initializer { HistoryViewModel(Repositories.history(applicationContext)) } }
+        viewModelFactory {
+            initializer {
+                HistoryViewModel(
+                    Repositories.history(applicationContext),
+                    Repositories.surveys(applicationContext),
+                    ToolType.entries.firstOrNull { it.name == intent.getStringExtra(EXTRA_FILTER) }
+                )
+            }
+        }
     }
 
     private val adapter = MenuRowAdapter()
     private lateinit var statePanel: StatePanel
     private lateinit var list: View
     private lateinit var btnClear: ImageButton
-    private val dateFormat = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT)
+    private val reports by lazy { ReportFactory(this) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -60,7 +67,7 @@ class HistoryActivity : BaseActivity() {
     private fun setupFilters() {
         val group = findViewById<ChipGroup>(R.id.chipsFilter)
         val selected = viewModel.state.value.filter
-        (listOf(null) + ToolType.entries).forEach { tool ->
+        (listOf(null) + ToolType.entries.filter { it.savesResults }).forEach { tool ->
             val chip = layoutInflater.inflate(R.layout.item_filter_chip, group, false) as Chip
             chip.id = View.generateViewId()
             chip.isSaveEnabled = false // The view model owns the selection.
@@ -74,8 +81,8 @@ class HistoryActivity : BaseActivity() {
     private fun render(state: HistoryUiState) {
         val entries = state.entries
         list.isVisible = !entries.isNullOrEmpty()
-        // Clearing removes everything, so it is only offered while everything is in view.
-        btnClear.isVisible = state.filter == null && !entries.isNullOrEmpty()
+        // Clearing removes every kind of result, so it is only offered while everything is in view.
+        btnClear.isVisible = state.filter == null && entries.orEmpty().any { it !is HistoryEntry.Heatmap }
         when {
             entries == null -> statePanel.showLoading()
             entries.isEmpty() -> statePanel.show(
@@ -86,41 +93,16 @@ class HistoryActivity : BaseActivity() {
             )
             else -> statePanel.hide()
         }
-        adapter.submit(entries.orEmpty().map {
-            MenuRow(
-                it.tool.icon,
-                getString(
-                    R.string.history_speed,
-                    Format.mbps(it.speed.downloadMbps),
-                    Format.mbps(it.speed.uploadMbps)
-                ),
-                getString(R.string.history_row, getString(it.speed.connection.label), dateFormat.format(Date(it.timestamp)))
-            ) { showDetails(it) }
+        adapter.submit(entries.orEmpty().map { entry ->
+            val (title, subtitle) = reports.summary(entry)
+            MenuRow(entry.tool.icon, title, subtitle) { open(entry) }
         })
     }
 
-    private fun showDetails(entry: HistoryEntry) {
-        val speed = entry.speed
-        val lines = listOf(
-            R.string.metric_download to getString(R.string.value_mbps, Format.mbps(speed.downloadMbps)),
-            R.string.metric_upload to getString(R.string.value_mbps, Format.mbps(speed.uploadMbps)),
-            R.string.metric_ping to getString(R.string.value_ms, Format.ms(speed.pingMs)),
-            R.string.metric_jitter to getString(R.string.value_ms, Format.ms(speed.jitterMs)),
-            R.string.metric_packet_loss to (speed.packetLoss
-                ?.let { getString(R.string.value_percent, Format.percent(it)) }
-                ?: getString(R.string.value_not_supported)),
-            R.string.net_type to getString(speed.connection.label),
-            R.string.history_date to dateFormat.format(Date(entry.timestamp))
-        )
-        MaterialAlertDialogBuilder(this)
-            .setTitle(entry.tool.title)
-            .setMessage(lines.joinToString("\n") { (label, value) ->
-                getString(R.string.detail_line, getString(label), value)
-            })
-            .setNegativeButton(R.string.action_delete) { _, _ -> viewModel.delete(entry) }
-            .setPositiveButton(R.string.action_close, null)
-            .show()
-    }
+    private fun open(entry: HistoryEntry) = startActivity(
+        if (entry is HistoryEntry.Heatmap) HeatmapEditorActivity.intent(this, entry.id)
+        else HistoryDetailActivity.intent(this, entry.kind, entry.id)
+    )
 
     private fun confirmClear() {
         MaterialAlertDialogBuilder(this)
@@ -129,5 +111,12 @@ class HistoryActivity : BaseActivity() {
             .setNegativeButton(R.string.action_cancel, null)
             .setPositiveButton(R.string.action_delete) { _, _ -> viewModel.clear() }
             .show()
+    }
+
+    companion object {
+        private const val EXTRA_FILTER = "filter"
+
+        fun intent(context: Context, filter: ToolType): Intent =
+            Intent(context, HistoryActivity::class.java).putExtra(EXTRA_FILTER, filter.name)
     }
 }

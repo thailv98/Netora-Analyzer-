@@ -8,6 +8,13 @@ object SpeedMath {
     /** Bytes transferred since the start of a phase, at a moment within it. */
     data class Sample(val timeMs: Long, val bytes: Long)
 
+    /** A round trip that began [startMs] into a phase. */
+    data class Probe(val startMs: Long, val ms: Double)
+
+    /** Queues need a moment to fill up after a transfer starts. */
+    private const val QUEUE_FILL_MS = 1_000L
+    private const val MIN_PROBES = 3
+
     private const val WARM_UP_MS = 1_500L
     private const val WARM_UP_SHARE = 0.3
     private const val LIVE_WINDOW_MS = 1_500L
@@ -35,6 +42,12 @@ object SpeedMath {
     private fun mbps(from: Sample, to: Sample): Double {
         val ms = to.timeMs - from.timeMs
         return if (ms <= 0) 0.0 else (to.bytes - from.bytes) * 8.0 / ms / 1_000
+    }
+
+    /** Median round trip once the load has built up, or over everything if the phase was too short. */
+    fun loadedLatency(probes: List<Probe>): Double? {
+        val settled = probes.filter { it.startMs >= QUEUE_FILL_MS }.takeIf { it.size >= MIN_PROBES } ?: probes
+        return if (settled.size < MIN_PROBES) null else median(settled.map { it.ms })
     }
 
     fun median(values: List<Double>): Double {

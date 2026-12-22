@@ -8,7 +8,6 @@ import androidx.activity.viewModels
 import androidx.core.view.isInvisible
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.progressindicator.LinearProgressIndicator
 import com.yourstudio.netoraanalyzer.R
 import com.yourstudio.netoraanalyzer.data.Repositories
@@ -16,6 +15,7 @@ import com.yourstudio.netoraanalyzer.model.SpeedTestPhase
 import com.yourstudio.netoraanalyzer.model.SpeedTestProgress
 import com.yourstudio.netoraanalyzer.model.ToolType
 import com.yourstudio.netoraanalyzer.ui.common.Format
+import com.yourstudio.netoraanalyzer.ui.common.confirmMeteredTest
 import com.yourstudio.netoraanalyzer.ui.common.observe
 import com.yourstudio.netoraanalyzer.ui.widget.GaugeView
 import com.yourstudio.netoraanalyzer.ui.widget.MetricTileView
@@ -48,7 +48,7 @@ class SpeedTestActivity : BaseToolActivity(ToolType.SPEED_TEST, R.layout.content
         btnStart.setOnClickListener {
             when {
                 viewModel.state.value is SpeedTestUiState.Running -> viewModel.cancel()
-                viewModel.isMetered() -> confirmMetered()
+                viewModel.isMetered() -> confirmMeteredTest(viewModel::start)
                 else -> viewModel.start()
             }
         }
@@ -60,15 +60,6 @@ class SpeedTestActivity : BaseToolActivity(ToolType.SPEED_TEST, R.layout.content
     override fun onStop() {
         if (!isChangingConfigurations) viewModel.interrupt()
         super.onStop()
-    }
-
-    private fun confirmMetered() {
-        MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.speed_metered_title)
-            .setMessage(R.string.speed_metered_message)
-            .setNegativeButton(R.string.action_cancel, null)
-            .setPositiveButton(R.string.action_start_test) { _, _ -> viewModel.start() }
-            .show()
     }
 
     private fun render(state: SpeedTestUiState) {

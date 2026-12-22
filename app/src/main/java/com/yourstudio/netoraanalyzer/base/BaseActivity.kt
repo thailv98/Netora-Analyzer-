@@ -31,7 +31,8 @@ abstract class BaseActivity : AppCompatActivity() {
         super.setContentView(layoutResID)
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.root)) { v, insets ->
             val bars = insets.getInsets(
-                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout() or
+                    WindowInsetsCompat.Type.ime()
             )
             v.updatePadding(bars.left, bars.top, bars.right, bars.bottom)
             insets

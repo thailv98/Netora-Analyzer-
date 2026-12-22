@@ -49,4 +49,5 @@ dependencies {
     implementation(libs.billing.ktx)
     implementation(libs.androidx.lifecycle.viewmodel.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.zxing.android.embedded)
 }

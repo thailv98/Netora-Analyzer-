@@ -27,12 +27,14 @@ import com.yourstudio.netoraanalyzer.ui.network.NetworkInfoActivity
 import com.yourstudio.netoraanalyzer.ui.premium.PremiumActivity
 import com.yourstudio.netoraanalyzer.ui.settings.AboutActivity
 import com.yourstudio.netoraanalyzer.ui.settings.SettingsActivity
+import com.yourstudio.netoraanalyzer.ui.tools.BufferbloatActivity
 import com.yourstudio.netoraanalyzer.ui.tools.DeadZoneActivity
 import com.yourstudio.netoraanalyzer.ui.tools.HeatmapActivity
 import com.yourstudio.netoraanalyzer.ui.tools.NetworkToolsActivity
 import com.yourstudio.netoraanalyzer.ui.tools.SignalMeterActivity
 import com.yourstudio.netoraanalyzer.ui.tools.SpeedTestActivity
 import com.yourstudio.netoraanalyzer.ui.tools.WifiAnalyzerActivity
+import com.yourstudio.netoraanalyzer.ui.tools.WifiQrActivity
 
 class MainActivity : BaseActivity() {
 
@@ -131,6 +133,8 @@ class MainActivity : BaseActivity() {
         ToolType.SIGNAL_METER -> SignalMeterActivity::class.java
         ToolType.HEATMAP -> HeatmapActivity::class.java
         ToolType.DEAD_ZONE -> DeadZoneActivity::class.java
+        ToolType.BUFFERBLOAT -> BufferbloatActivity::class.java
+        ToolType.WIFI_QR -> WifiQrActivity::class.java
         ToolType.NETWORK_TOOLS -> NetworkToolsActivity::class.java
     }
 

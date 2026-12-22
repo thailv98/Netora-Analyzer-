@@ -50,12 +50,12 @@
     <string name="tool_signal_meter_desc">Track the strength of your current WiFi as you move around.</string>
     <string name="tool_heatmap">WiFi Heatmap</string>
     <string name="tool_heatmap_tagline">Map your coverage</string>
-    <string name="tool_heatmap_desc">Map signal strength across your space.</string>
+    <string name="tool_heatmap_desc">Measure real WiFi strength on your own floor plan and see where coverage is good or poor.</string>
     <string name="tool_dead_zone">Dead Zone Finder</string>
     <string name="tool_dead_zone_tagline">Find weak spots</string>
-    <string name="tool_dead_zone_desc">Walk through your space and find where WiFi drops out.</string>
+    <string name="tool_dead_zone_desc">Walk through your space and find where WiFi gets weak or drops out.</string>
     <string name="tool_network_tools">Network Tools</string>
-    <string name="tool_network_tools_tagline">Ping, DNS and more</string>
+    <string name="tool_network_tools_tagline">DNS, IP, traceroute</string>
     <string name="tool_network_tools_desc">Diagnose connection problems.</string>
 
     <!-- Shared states -->
@@ -66,8 +66,6 @@
     <string name="state_wifi_message">%1$s needs an active WiFi connection.</string>
     <string name="state_offline_title">You are offline</string>
     <string name="state_offline_message">Connect to a network to use this tool.</string>
-    <string name="state_unavailable_title">Measurements coming soon</string>
-    <string name="state_unavailable_message">%1$s can\'t take live readings in this version. Netora only shows real measurements, so values stay blank until then.</string>
     <string name="permission_blocked_title">Location access is blocked</string>
     <string name="permission_blocked_message">Open the app settings, choose Permissions, then allow precise location to use this tool.</string>
     <string name="no_value" translatable="false">—</string>
@@ -91,12 +89,10 @@
     <string name="metric_minimum">Minimum</string>
     <string name="metric_average">Average</string>
     <string name="metric_maximum">Maximum</string>
-    <string name="metric_points">Points checked</string>
     <string name="metric_dead_zones">Dead zones</string>
     <string name="unit_mbps">Mbps</string>
     <string name="unit_ms">ms</string>
     <string name="unit_dbm">dBm</string>
-    <string name="unit_points">locations</string>
 
     <!-- Signal guide -->
     <string name="signal_guide">Signal guide</string>
@@ -110,16 +106,13 @@
     <string name="signal_weak_range">Below −70 dBm</string>
 
     <!-- Heatmap -->
-    <string name="heatmap_map">Coverage map</string>
-    <string name="heatmap_empty">No points recorded yet</string>
     <string name="heatmap_weak">Weak</string>
     <string name="heatmap_strong">Strong</string>
 
     <!-- Dead Zone Finder -->
-    <string name="dead_zone_how">How it will work</string>
-    <string name="dead_zone_step1">1.  Stand next to your router to set a reference level.</string>
-    <string name="dead_zone_step2">2.  Walk slowly through each room and pause for a few seconds.</string>
-    <string name="dead_zone_step3">3.  Review the spots where the signal falls below a usable level.</string>
+    <string name="dead_zone_step1">1.  Connect to your WiFi and start next to your router.</string>
+    <string name="dead_zone_step2">2.  Walk slowly through your space. Tap Mark place when you enter a room, so the results can name it.</string>
+    <string name="dead_zone_step3">3.  Stop when you are done. You get a chart, every weak spot and the signal in each room.</string>
 
     <!-- Network Tools -->
     <string name="badge_soon">Soon</string>
@@ -129,13 +122,13 @@
     <string name="net_ping_details">Sends small requests to a host and reports how long each reply takes.</string>
     <string name="net_dns">DNS lookup</string>
     <string name="net_dns_summary">Find the addresses behind a domain</string>
-    <string name="net_dns_details">Asks your DNS server for the records of a domain name.</string>
+    <string name="net_dns_details">Shows the IPv4, IPv6, mail, name server and text records of a domain. Enter an IP address to find its name.</string>
     <string name="net_trace">Traceroute</string>
     <string name="net_trace_summary">Follow the path to a host</string>
-    <string name="net_trace_details">Lists each router between this device and a host, with its delay.</string>
+    <string name="net_trace_details">Lists the routers between this device and a host. Some routers never answer, so gaps are normal.</string>
     <string name="net_devices">Device scan</string>
     <string name="net_devices_summary">List devices on your network</string>
-    <string name="net_devices_details">Finds devices that respond on the local network you are connected to.</string>
+    <string name="net_devices_details">Finds devices that respond on the WiFi or Ethernet network you are connected to. Sleeping devices may stay hidden.</string>
     <string name="net_ports">Port check</string>
     <string name="net_ports_summary">See which ports are open</string>
     <string name="net_ports_details">Checks whether common service ports on one of your own devices accept connections.</string>
@@ -143,7 +136,7 @@
     <!-- History -->
     <string name="filter_all">All</string>
     <string name="history_empty_title">No history yet</string>
-    <string name="history_empty_message">Your speed test results will appear here.</string>
+    <string name="history_empty_message">Results of your tests, surveys and lookups will appear here.</string>
     <string name="history_empty_filtered">There are no saved results for %1$s.</string>
     <string name="history_row">%1$s • %2$s</string>
 
@@ -174,7 +167,7 @@
     <string name="restore_done">Premium restored</string>
     <string name="restore_none">No purchases found on this Google Play account</string>
     <string name="restore_failed">Couldn\'t reach Google Play. Try again later.</string>
-    <string name="privacy_message">WiFi scans, signal readings and network details stay on this device and are not saved.\n\nAndroid groups WiFi details with location, so scanning asks for location access. Netora does not read your position.\n\nA speed test exchanges data with Cloudflare servers, which see your IP address. Results are saved in the app, and Android may include them in your device backup. You can delete them in History.\n\nPurchases are handled by Google Play.</string>
+    <string name="privacy_message">WiFi scans and Signal Meter readings are not saved. Heatmaps, floor plans, surveys and test results are saved in the app, and Android may include them in your device backup. You can delete them in History and WiFi Heatmap.\n\nAndroid groups WiFi details with location, so scanning asks for location access. Netora does not read your position.\n\nSpeed and bufferbloat tests exchange data with Cloudflare servers, which see your IP address. IP information also asks Cloudflare for your public address, and looks up its owner through DNS records run by Team Cymru. DNS lookups go to your network\'s DNS servers.\n\nThe camera is only used while you scan a QR code. WiFi passwords from QR codes are never saved.\n\nPurchases are handled by Google Play.</string>
     <string name="support_email" translatable="false">lethai12h@gmail.com</string>
     <string name="support_subject">Netora Analyzer support</string>
 
@@ -293,7 +286,195 @@
     <string name="action_cancel">Cancel</string>
     <string name="action_delete">Delete</string>
     <string name="history_speed">↓ %1$s  ↑ %2$s Mbps</string>
-    <string name="history_date">Date</string>
-    <string name="history_clear">Delete all history</string>
-    <string name="history_clear_message">This permanently deletes all saved results.</string>
+    <string name="history_delete_title">Delete this result?</string>
+    <string name="history_delete_message">This can\'t be undone.</string>
+    <string name="history_clear">Delete all results</string>
+    <string name="history_clear_message">This permanently deletes all saved results and surveys. Heatmaps are kept. You can delete those in WiFi Heatmap.</string>
+
+    <!-- Phase 3 tools -->
+    <string name="tool_bufferbloat">Bufferbloat Test</string>
+    <string name="tool_bufferbloat_tagline">Lag under load</string>
+    <string name="tool_bufferbloat_desc">See how much your connection slows down when it is busy. High delay makes calls and games lag.</string>
+    <string name="tool_wifi_qr">WiFi QR Codes</string>
+    <string name="tool_wifi_qr_tagline">Share and scan</string>
+    <string name="tool_wifi_qr_desc">Create a QR code that lets guests join your WiFi, or scan one.</string>
+    <string name="net_ip">IP information</string>
+    <string name="net_ip_summary">Your public address and provider</string>
+    <string name="net_ip_details">Shows who operates an address. Leave the field empty to look up your own public address.</string>
+
+    <string name="action_save">Save</string>
+    <string name="action_share">Share</string>
+    <string name="action_export_csv">Export CSV</string>
+    <string name="action_more">More options</string>
+    <string name="action_run">Start</string>
+    <string name="error_share">Couldn\'t create the file to share</string>
+
+    <!-- Heatmap -->
+    <string name="heatmap_new">New heatmap</string>
+    <string name="heatmap_importing">Importing floor plan…</string>
+    <string name="heatmap_import_failed">That image can\'t be read. Choose a different one.</string>
+    <string name="heatmap_default_name">Heatmap %1$s</string>
+    <string name="heatmap_list_empty">Choose a picture of your floor plan to start. A photo of a sketch works too.</string>
+    <string name="heatmap_projects">Your heatmaps</string>
+    <string name="heatmap_hint">Go to a spot, then tap where you are on the plan.</string>
+    <string name="heatmap_hint_points">Tap a new spot to measure it, or a point to see its details.</string>
+    <string name="heatmap_measuring">Measuring. Stand still for %1$d s</string>
+    <string name="heatmap_plan_missing">The floor plan image is missing. Your measurements are still here.</string>
+    <string name="heatmap_live">%1$s • %2$d dBm</string>
+    <string name="heatmap_no_wifi">Not connected to WiFi</string>
+    <string name="heatmap_connect_first">Connect to WiFi first, then measure</string>
+    <string name="heatmap_wifi_off">WiFi is off. Turn it on to measure.</string>
+    <string name="heatmap_interrupted">Measurement canceled because you left the screen</string>
+    <string name="heatmap_current_wifi">Current WiFi</string>
+    <string name="heatmap_description">Floor plan. Tap to measure.</string>
+    <string name="heatmap_legend">Colors between points are estimates. Uncolored areas have no measurement nearby.</string>
+    <string name="heatmap_share_image">Share image</string>
+    <string name="heatmap_rename">Rename</string>
+    <string name="heatmap_delete">Delete heatmap</string>
+    <string name="heatmap_delete_message">This permanently deletes the floor plan and all its measurements.</string>
+    <string name="heatmap_name">Name</string>
+    <string name="heatmap_point_none">No connection</string>
+    <plurals name="heatmap_points">
+        <item quantity="one">%1$d point</item>
+        <item quantity="other">%1$d points</item>
+    </plurals>
+
+    <!-- Dead Zone Finder -->
+    <string name="survey_ready">Ready to start</string>
+    <string name="survey_how">How it works</string>
+    <string name="survey_start">Start survey</string>
+    <string name="survey_stop">Stop and save</string>
+    <string name="survey_mark">Mark place</string>
+    <string name="survey_mark_hint">Room or place, such as Kitchen</string>
+    <string name="survey_place">At: %1$s</string>
+    <string name="survey_no_place">No place marked yet</string>
+    <string name="survey_disconnected">No connection</string>
+    <string name="survey_paused">Paused</string>
+    <string name="survey_too_short">Survey too short to save. Walk for at least 3 seconds.</string>
+    <string name="survey_leave_title">Stop the survey?</string>
+    <string name="survey_leave_message">Your readings so far will be saved to History.</string>
+    <string name="survey_keep_going">Keep going</string>
+    <string name="survey_past">Past surveys</string>
+    <string name="survey_chart">Signal during the walk</string>
+    <string name="survey_chart_note">Yellow is weak (below −70 dBm). Red is a dead zone (below −80 dBm). Gaps mean no connection.</string>
+    <string name="survey_duration">Duration</string>
+    <string name="survey_weak_zones">Weak spots</string>
+    <string name="survey_network">Network</string>
+    <string name="survey_status">Status</string>
+    <string name="survey_status_interrupted">Cut off when the app closed</string>
+    <string name="survey_zones">Weak spots and dead zones</string>
+    <string name="survey_zones_none">None found</string>
+    <string name="survey_places">Signal by place</string>
+    <string name="survey_zone_weak">Weak</string>
+    <string name="survey_zone_dead">Dead zone</string>
+    <string name="survey_zone">%1$s, %2$s to %3$s</string>
+    <string name="survey_zone_place">%1$s in %2$s</string>
+    <string name="survey_lowest">lowest %1$d dBm</string>
+    <string name="survey_place_value">average %1$d dBm, lowest %2$d dBm</string>
+    <string name="survey_place_lost">connection lost</string>
+    <string name="unit_min">min</string>
+    <string name="unit_spots">spots</string>
+    <plurals name="survey_row">
+        <item quantity="one">%1$d dead zone</item>
+        <item quantity="other">%1$d dead zones</item>
+    </plurals>
+    <plurals name="survey_row_weak">
+        <item quantity="one">%1$d weak spot</item>
+        <item quantity="other">%1$d weak spots</item>
+    </plurals>
+
+    <string name="speed_notice_data">Tests run against Cloudflare servers, which see your IP address. One test uses up to about 300 MB on WiFi, or 100 MB on a metered connection.</string>
+
+    <!-- Bufferbloat -->
+    <string name="bloat_grade">Grade %1$s</string>
+    <string name="bloat_grade_a">Excellent. Calls and games stay smooth while the connection is busy.</string>
+    <string name="bloat_grade_b">Good. You are unlikely to notice delays.</string>
+    <string name="bloat_grade_c">Fair. Games and calls may lag during big downloads or uploads.</string>
+    <string name="bloat_grade_d">Poor. Calls will stutter while the connection is busy.</string>
+    <string name="bloat_grade_f">Very poor. Other use becomes hard while the connection is busy.</string>
+    <string name="bloat_idle">Idle</string>
+    <string name="bloat_phase_idle">Measuring idle delay…</string>
+    <string name="bloat_phase_download">Measuring delay during download…</string>
+    <string name="bloat_phase_upload">Measuring delay during upload…</string>
+    <string name="bloat_chart">Delay over the test</string>
+    <string name="bloat_chart_note">Blue is idle, green is during download, yellow is during upload. In ms.</string>
+    <string name="bloat_criteria">How it is graded</string>
+    <string name="bloat_criteria_text">The grade is based on the delay added by the worse direction, compared with the idle connection. All delays are medians.</string>
+    <string name="bloat_below">Below %1$d ms added</string>
+    <string name="bloat_from">%1$d ms or more added</string>
+    <string name="bloat_idle_delay">Idle delay</string>
+    <string name="bloat_download_delay">Delay during download</string>
+    <string name="bloat_upload_delay">Delay during upload</string>
+    <string name="bloat_with_increase">%1$s ms (+%2$s ms)</string>
+    <string name="bloat_grade_label">Grade</string>
+    <string name="bloat_row">Bufferbloat grade %1$s</string>
+    <string name="bloat_router_tip">If the grade is low, look for Smart Queue Management (SQM) or QoS in your router settings.</string>
+
+    <!-- Utilities -->
+    <string name="utility_host_hint">Domain or IP address</string>
+    <string name="utility_ip_hint">IP address (optional)</string>
+    <string name="utility_running">Working…</string>
+    <string name="utility_done">Done. Saved to History.</string>
+    <string name="utility_offline">You are offline. Connect to a network and try again.</string>
+    <string name="utility_failed">No answer. Check your connection and try again.</string>
+    <string name="utility_invalid">Enter a valid domain or IP address.</string>
+    <string name="utility_not_found">No records found for that name.</string>
+    <string name="utility_no_lan">Connect to WiFi or Ethernet to find devices.</string>
+    <string name="utility_no_replies">No router answered. This network may block ping.</string>
+    <string name="utility_interrupted">Stopped because you left the screen.</string>
+    <string name="utility_results">Results</string>
+    <string name="utility_target">Target</string>
+    <string name="dns_record">%1$s (valid for %2$d s)</string>
+    <string name="dns_time">Answered in</string>
+    <string name="ip_address">Address</string>
+    <string name="ip_version">Version</string>
+    <string name="ip_scope">Type</string>
+    <string name="ip_scope_public">Public</string>
+    <string name="ip_scope_private">Private or reserved</string>
+    <string name="ip_host">Host name</string>
+    <string name="ip_provider">Provider</string>
+    <string name="ip_as">AS number</string>
+    <string name="ip_block">Address block</string>
+    <string name="ip_registered">Registered in</string>
+    <string name="ip_location">Seen from</string>
+    <string name="trace_hop">Hop %1$d</string>
+    <string name="trace_destination">Hop %1$d (destination)</string>
+    <string name="trace_no_time">no timing</string>
+    <string name="lan_this_device">%1$s (this device)</string>
+    <string name="lan_router">%1$s (router)</string>
+    <string name="lan_no_name">No name</string>
+    <plurals name="lan_found">
+        <item quantity="one">%1$d device found. Saved to History.</item>
+        <item quantity="other">%1$d devices found. Saved to History.</item>
+    </plurals>
+
+    <!-- WiFi QR -->
+    <string name="qr_create">Create</string>
+    <string name="qr_scan">Scan</string>
+    <string name="qr_ssid">Network name (SSID)</string>
+    <string name="qr_password">Password</string>
+    <string name="qr_security">Security</string>
+    <string name="qr_hidden">Hidden network</string>
+    <string name="qr_image">QR code for joining %1$s</string>
+    <string name="qr_fill">Enter the network details to create the code.</string>
+    <string name="qr_problem_ssid_long">The network name is too long.</string>
+    <string name="qr_problem_password">Enter the password.</string>
+    <string name="qr_problem_password_length">The password must have 8 to 63 characters.</string>
+    <string name="qr_share_warning">Anyone with this code can join your network.</string>
+    <string name="qr_scan_camera">Scan with camera</string>
+    <string name="qr_scan_image">Scan from an image</string>
+    <string name="qr_scan_hint">Point the camera at a WiFi QR code</string>
+    <string name="qr_not_found">No QR code found in that image.</string>
+    <string name="qr_not_wifi">That QR code does not contain WiFi details Netora can use.</string>
+    <string name="qr_result">Scanned network</string>
+    <string name="qr_source">Source</string>
+    <string name="qr_source_scanned">Scanned</string>
+    <string name="qr_source_created">Created here</string>
+    <string name="qr_connect">Add network</string>
+    <string name="qr_copy">Copy password</string>
+    <string name="qr_copied">Password copied</string>
+    <string name="qr_connect_manual">This Android version or network type needs you to join in WiFi settings. Use the copied password.</string>
+    <string name="qr_camera_title">Camera access needed</string>
+    <string name="qr_camera_message">Allow camera access in the app settings to scan with the camera. You can also scan a saved image.</string>
+    <string name="qr_masked" translatable="false">••••••••</string>
 </resources>

@@ -9,26 +9,25 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.yourstudio.netoraanalyzer.R
 import com.yourstudio.netoraanalyzer.model.ToolType
+import com.yourstudio.netoraanalyzer.model.Utility
 import com.yourstudio.netoraanalyzer.ui.common.MenuRow
 import com.yourstudio.netoraanalyzer.ui.common.MenuRowAdapter
 import com.yourstudio.netoraanalyzer.ui.network.NetworkInfoActivity
+import com.yourstudio.netoraanalyzer.ui.network.UtilityActivity
 
 class NetworkToolsActivity :
     BaseToolActivity(ToolType.NETWORK_TOOLS, R.layout.content_network_tools) {
 
-    private class Utility(
+    private class Upcoming(
         @DrawableRes val icon: Int,
         @StringRes val title: Int,
         @StringRes val summary: Int,
         @StringRes val details: Int
     )
 
-    private val utilities = listOf(
-        Utility(R.drawable.ic_ping, R.string.net_ping, R.string.net_ping_summary, R.string.net_ping_details),
-        Utility(R.drawable.ic_dns, R.string.net_dns, R.string.net_dns_summary, R.string.net_dns_details),
-        Utility(R.drawable.ic_route, R.string.net_trace, R.string.net_trace_summary, R.string.net_trace_details),
-        Utility(R.drawable.ic_devices, R.string.net_devices, R.string.net_devices_summary, R.string.net_devices_details),
-        Utility(R.drawable.ic_port, R.string.net_ports, R.string.net_ports_summary, R.string.net_ports_details)
+    private val upcoming = listOf(
+        Upcoming(R.drawable.ic_ping, R.string.net_ping, R.string.net_ping_summary, R.string.net_ping_details),
+        Upcoming(R.drawable.ic_port, R.string.net_ports, R.string.net_ports_summary, R.string.net_ports_details)
     )
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -36,26 +35,36 @@ class NetworkToolsActivity :
         val rv = findViewById<RecyclerView>(R.id.rvUtilities)
         rv.layoutManager = LinearLayoutManager(this)
         val networkInfo = MenuRow(
-            R.drawable.ic_public,
+            R.drawable.ic_wifi,
             getString(R.string.title_network_info),
             getString(R.string.network_info_summary)
         ) { startActivity(Intent(this, NetworkInfoActivity::class.java)) }
-        rv.adapter = MenuRowAdapter(listOf(networkInfo) + utilities.map { utility ->
+        val ready = listOf(
+            Utility.IP_INFO to R.string.net_ip_summary,
+            Utility.DNS_LOOKUP to R.string.net_dns_summary,
+            Utility.TRACEROUTE to R.string.net_trace_summary,
+            Utility.DEVICE_SCAN to R.string.net_devices_summary
+        ).map { (utility, summary) ->
+            MenuRow(utility.icon, getString(utility.title), getString(summary)) {
+                startActivity(UtilityActivity.intent(this, utility))
+            }
+        }
+        rv.adapter = MenuRowAdapter(listOf(networkInfo) + ready + upcoming.map { tool ->
             MenuRow(
-                utility.icon,
-                getString(utility.title),
-                getString(utility.summary),
+                tool.icon,
+                getString(tool.title),
+                getString(tool.summary),
                 badge = getString(R.string.badge_soon),
-                onClick = { showDetails(utility) }
+                onClick = { showDetails(tool) }
             )
         })
     }
 
-    private fun showDetails(utility: Utility) {
+    private fun showDetails(tool: Upcoming) {
         MaterialAlertDialogBuilder(this)
-            .setIcon(utility.icon)
-            .setTitle(utility.title)
-            .setMessage(getString(utility.details) + "\n\n" + getString(R.string.net_not_available))
+            .setIcon(tool.icon)
+            .setTitle(tool.title)
+            .setMessage(getString(tool.details) + "\n\n" + getString(R.string.net_not_available))
             .setPositiveButton(R.string.action_close, null)
             .show()
     }

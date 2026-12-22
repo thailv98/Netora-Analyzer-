@@ -4,9 +4,6 @@ import com.yourstudio.netoraanalyzer.model.ToolType.Requirement
 
 enum class ToolUiState {
     LOADING,
-
-    /** This version has no measurement source for the tool. */
-    NOT_AVAILABLE,
     PERMISSION_REQUIRED,
     WIFI_DISABLED,
 
@@ -25,7 +22,6 @@ enum class ToolUiState {
             val needsWifi = tool.requirement == Requirement.WIFI_ENABLED ||
                 tool.requirement == Requirement.WIFI_CONNECTED
             return when {
-                !tool.isAvailable -> NOT_AVAILABLE
                 tool.needsLocation && !hasLocationPermission -> PERMISSION_REQUIRED
                 needsWifi && !status.isWifiEnabled -> WIFI_DISABLED
                 tool.needsLocation && !status.isLocationEnabled -> LOCATION_DISABLED

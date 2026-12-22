@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -8,31 +9,129 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:baselineAligned="false"
-        android:orientation="horizontal">
+        android:background="@drawable/bg_card"
+        android:orientation="vertical"
+        android:padding="@dimen/card_padding">
 
-        <com.yourstudio.netoraanalyzer.ui.widget.MetricTileView
-            android:id="@+id/tilePoints"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            app:metricLabel="@string/metric_points"
-            app:metricUnit="@string/unit_points" />
+        <com.yourstudio.netoraanalyzer.ui.widget.GaugeView
+            android:id="@+id/gaugeSurvey"
+            android:layout_width="match_parent"
+            android:layout_height="200dp"
+            app:gaugeMax="-30"
+            app:gaugeMin="-100"
+            app:gaugeUnit="@string/unit_dbm" />
 
-        <com.yourstudio.netoraanalyzer.ui.widget.MetricTileView
-            android:id="@+id/tileDeadZones"
-            android:layout_width="0dp"
+        <TextView
+            android:id="@+id/txtSurveyStatus"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/item_gap"
-            android:layout_weight="1"
-            app:metricLabel="@string/metric_dead_zones"
-            app:metricUnit="@string/unit_points" />
+            android:textAppearance="@style/Text.Title"
+            android:accessibilityLiveRegion="polite"
+            android:gravity="center" />
+
+        <TextView
+            android:id="@+id/txtSurveyPlace"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="@string/survey_no_place"
+            android:textAppearance="@style/Text.Body"
+            android:gravity="center"
+            android:visibility="gone" />
+
+        <Button
+            android:id="@+id/btnMarkPlace"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="12dp"
+            android:text="@string/survey_mark"
+            android:visibility="gone" />
+
+        <Button
+            android:id="@+id/btnSurvey"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="12dp"
+            android:text="@string/survey_start"
+            android:enabled="false" />
     </LinearLayout>
 
     <LinearLayout
+        android:id="@+id/groupSurvey"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/item_gap"
+            android:baselineAligned="false"
+            android:orientation="horizontal">
+
+            <com.yourstudio.netoraanalyzer.ui.widget.MetricTileView
+                android:id="@+id/tileDuration"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                app:metricLabel="@string/survey_duration"
+                app:metricUnit="@string/unit_min" />
+
+            <com.yourstudio.netoraanalyzer.ui.widget.MetricTileView
+                android:id="@+id/tileWeakZones"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="@dimen/item_gap"
+                android:layout_weight="1"
+                app:metricLabel="@string/survey_weak_zones"
+                app:metricUnit="@string/unit_spots" />
+
+            <com.yourstudio.netoraanalyzer.ui.widget.MetricTileView
+                android:id="@+id/tileDeadZones"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="@dimen/item_gap"
+                android:layout_weight="1"
+                app:metricLabel="@string/metric_dead_zones"
+                app:metricUnit="@string/unit_spots" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/item_gap"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical"
+            android:padding="@dimen/card_padding">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/survey_chart"
+                android:textAppearance="@style/Text.Title" />
+
+            <com.yourstudio.netoraanalyzer.ui.widget.PlotGridView
+                android:id="@+id/plotSurvey"
+                android:layout_width="match_parent"
+                android:layout_height="160dp"
+                android:layout_marginTop="12dp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/survey_chart_note"
+                android:textAppearance="@style/Text.Caption" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/cardSurveyHow"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/item_gap"
         android:background="@drawable/bg_card"
         android:orientation="vertical"
         android:padding="@dimen/card_padding">
@@ -40,7 +139,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/dead_zone_how"
+            android:text="@string/survey_how"
             android:textAppearance="@style/Text.Title" />
 
         <TextView
@@ -64,4 +163,12 @@
             android:text="@string/dead_zone_step3"
             android:textAppearance="@style/Text.Body" />
     </LinearLayout>
+
+    <Button
+        android:id="@+id/btnPastSurveys"
+        style="@style/Widget.Material3.Button.TextButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="@string/survey_past" />
 </LinearLayout>

@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_card"
+        android:orientation="vertical"
+        android:padding="@dimen/card_padding">
+
+        <TextView
+            android:id="@+id/txtGrade"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/no_value"
+            android:textAppearance="@style/Text.Heading"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:textSize="96sp" />
+
+        <TextView
+            android:id="@+id/txtBloatStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/speed_idle"
+            android:textAppearance="@style/Text.Body"
+            android:accessibilityLiveRegion="polite"
+            android:gravity="center" />
+
+        <com.google.android.material.progressindicator.LinearProgressIndicator
+            android:id="@+id/barBloat"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginVertical="12dp"
+            android:max="100"
+            android:visibility="invisible"
+            app:trackColor="@color/surface_high"
+            app:trackCornerRadius="2dp" />
+
+        <Button
+            android:id="@+id/btnBloat"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:text="@string/action_start_test"
+            android:enabled="false" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/item_gap"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
+
+        <com.yourstudio.netoraanalyzer.ui.widget.MetricTileView
+            android:id="@+id/tileIdle"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            app:metricLabel="@string/bloat_idle"
+            app:metricUnit="@string/unit_ms" />
+
+        <com.yourstudio.netoraanalyzer.ui.widget.MetricTileView
+            android:id="@+id/tileLoadedDown"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="@dimen/item_gap"
+            android:layout_weight="1"
+            app:metricLabel="@string/metric_download"
+            app:metricUnit="@string/unit_ms" />
+
+        <com.yourstudio.netoraanalyzer.ui.widget.MetricTileView
+            android:id="@+id/tileLoadedUp"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="@dimen/item_gap"
+            android:layout_weight="1"
+            app:metricLabel="@string/metric_upload"
+            app:metricUnit="@string/unit_ms" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/item_gap"
+        android:background="@drawable/bg_card"
+        android:orientation="vertical"
+        android:padding="@dimen/card_padding">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/bloat_chart"
+            android:textAppearance="@style/Text.Title" />
+
+        <com.yourstudio.netoraanalyzer.ui.widget.PlotGridView
+            android:id="@+id/plotBloat"
+            android:layout_width="match_parent"
+            android:layout_height="160dp"
+            android:layout_marginTop="12dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/bloat_chart_note"
+            android:textAppearance="@style/Text.Caption" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/cardBloatDetails"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/item_gap"
+        android:background="@drawable/bg_card"
+        android:orientation="vertical"
+        android:padding="@dimen/card_padding"
+        android:visibility="gone">
+
+        <com.yourstudio.netoraanalyzer.ui.widget.DetailListView
+            android:id="@+id/listBloat"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/item_gap"
+        android:background="@drawable/bg_card"
+        android:orientation="vertical"
+        android:padding="@dimen/card_padding">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/bloat_criteria"
+            android:textAppearance="@style/Text.Title" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/bloat_criteria_text"
+            android:textAppearance="@style/Text.Body" />
+
+        <com.yourstudio.netoraanalyzer.ui.widget.DetailListView
+            android:id="@+id/listCriteria"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/bloat_router_tip"
+            android:textAppearance="@style/Text.Body" />
+    </LinearLayout>
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="@string/speed_notice_data"
+        android:textAppearance="@style/Text.Caption" />
+</LinearLayout>

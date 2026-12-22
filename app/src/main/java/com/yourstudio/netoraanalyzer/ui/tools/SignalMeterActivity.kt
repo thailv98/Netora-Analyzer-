@@ -13,6 +13,7 @@ import com.yourstudio.netoraanalyzer.base.LocationPermission
 import com.yourstudio.netoraanalyzer.data.Repositories
 import com.yourstudio.netoraanalyzer.model.SignalQuality
 import com.yourstudio.netoraanalyzer.model.ToolType
+import com.yourstudio.netoraanalyzer.ui.common.SignalScale
 import com.yourstudio.netoraanalyzer.ui.common.color
 import com.yourstudio.netoraanalyzer.ui.common.label
 import com.yourstudio.netoraanalyzer.ui.common.observe
@@ -37,7 +38,7 @@ class SignalMeterActivity :
         plot = findViewById(R.id.plotSignal)
         plot.setAxes(
             listOf(0f, 0.25f, 0.5f, 0.75f, 1f).map { PlotGridView.Tick("", it) },
-            listOf(-90, -70, -50, -30).map { PlotGridView.Tick(it.toString(), level(it)) }
+            SignalScale.ticks
         )
         findViewById<View>(R.id.btnShowName).setOnClickListener { requestLocationPermission() }
         observe(viewModel.state, ::render)
@@ -71,7 +72,7 @@ class SignalMeterActivity :
             listOf(
                 PlotGridView.Curve(
                     state.recent.mapIndexed { i, rssi ->
-                        PlotGridView.Point((firstSlot + i) / (SignalUiState.WINDOW - 1f), level(rssi))
+                        PlotGridView.Point((firstSlot + i) / (SignalUiState.WINDOW - 1f), SignalScale.level(rssi))
                     },
                     ContextCompat.getColor(this, R.color.accent),
                     emphasized = true
@@ -97,6 +98,4 @@ class SignalMeterActivity :
             )
         )
     }
-
-    private fun level(rssi: Int) = ((rssi + 100) / 80f).coerceIn(0f, 1f)
 }

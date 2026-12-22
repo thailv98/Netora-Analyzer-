@@ -12,6 +12,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.withStyledAttributes
 import androidx.core.graphics.ColorUtils
 import com.yourstudio.netoraanalyzer.R
+import kotlin.math.min
 
 /** Plot area with grid, axis labels and curves. Positions run from 0 to 1, starting bottom-left. */
 class PlotGridView @JvmOverloads constructor(
@@ -97,7 +98,7 @@ class PlotGridView @JvmOverloads constructor(
         labelPaint.textAlign = Paint.Align.RIGHT
         yTicks.forEach {
             canvas.drawLine(left, y(it.position), right, y(it.position), linePaint)
-            canvas.drawText(it.label, labelWidth, y(it.position) + textSize * 0.35f, labelPaint)
+            canvas.drawText(it.label, labelWidth, min(y(it.position) + textSize * 0.35f, height - density), labelPaint)
         }
 
         canvas.save()

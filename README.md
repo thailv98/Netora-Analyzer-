@@ -2,9 +2,8 @@
 
 Android app for WiFi analysis and network diagnostics. Kotlin, XML views, MVVM.
 
-**Status: Phase 2.** WiFi Analyzer, Signal Meter, Speed Test and Network information use real
-measurements. WiFi Heatmap, Dead Zone Finder and the other network tools are not implemented yet,
-and the app says so instead of showing simulated values.
+**Status: Phase 3.** All tools use real measurements. Ping and Port check in Network Tools are not
+implemented yet and are marked "Soon".
 
 ## Build
 
@@ -19,8 +18,8 @@ Requires JDK 17+ and Android SDK 36.
 | Package | Contents |
 | --- | --- |
 | `base` | `BaseActivity`, `BillingManager`, `PremiumPlan`, `LocationPermission` |
-| `model` | `ToolType`, `ToolUiState`, `ConnectionState`, `HistoryEntry` |
-| `data` | Repository interfaces and implementations, wired in `Repositories` |
+| `model` | Data classes and pure calculations (`HeatmapMath`, `SurveyMath`, `BufferbloatGrade`) |
+| `data` | Repositories (wired in `Repositories`), SQLite storage and network protocols |
 | `ui` | One package per area, plus shared `common` and `widget` components |
 
 ## Measurements
@@ -31,4 +30,17 @@ Requires JDK 17+ and Android SDK 36.
 - **Speed:** `speed.cloudflare.com` over HTTPS with four connections, up to 8 seconds or
   200/100 MB down/up (70/30 MB when metered). Packet loss uses the system `ping` command.
 
-To make another tool work, set `isAvailable` in `ToolType` and add its repository to `Repositories`.
+- **Heatmap point:** six readings, one per second. Android refreshes the signal strength only about
+  every three seconds, so the first three are discarded and the rest averaged. Colors between points
+  are interpolated by inverse distance; areas far from any point stay empty.
+- **Dead zones:** one sample per second, smoothed with a median of three. Weak is below -70 dBm,
+  dead is below -80 dBm or disconnected, for at least three seconds. Phones cannot locate themselves
+  indoors, so places are the names the user marks.
+- **Bufferbloat:** median latency when idle and while downloading and uploading. The grade follows
+  the larger increase: A below 30 ms, B below 60, C below 200, D below 400, F from 400.
+- **Traceroute:** system `ping` with a rising TTL. Networks that block ICMP show no routers.
+- **Device scan:** ping and TCP probes of the local IPv4 network, at most 510 addresses. Names come
+  from multicast DNS and the router. Android 10+ hides hardware addresses from apps.
+- **IP information:** public address from Cloudflare, network operator from Team Cymru over DNS.
+
+WiFi passwords from QR codes are never stored.

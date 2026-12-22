@@ -14,12 +14,15 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.yourstudio.netoraanalyzer.model.BufferbloatProgress
+import com.yourstudio.netoraanalyzer.model.LatencySample
 import com.yourstudio.netoraanalyzer.model.ServerBusyException
 import com.yourstudio.netoraanalyzer.model.SpeedTestPhase
 import com.yourstudio.netoraanalyzer.model.SpeedTestProgress
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.atomic.AtomicLong
 import kotlin.math.max
 import kotlin.random.Random
@@ -75,7 +78,83 @@ class SpeedTestEngine(
         send(progress.copy(phase = SpeedTestPhase.DONE, fraction = 1f, uploadMbps = upload))
     }.flowOn(Dispatchers.IO)
 
+    /**
+     * Measures how much the round trip grows while each direction is saturated. Ends with
+     * [SpeedTestPhase.DONE], or fails with an [IOException].
+     */
+    fun runBufferbloat(): Flow<BufferbloatProgress> = channelFlow {
+        var progress = BufferbloatProgress()
+        send(progress)
+        val idle = measureLatency { fraction, soFar ->
+            progress = progress.copy(
+                fraction = fraction,
+                idleMs = SpeedMath.median(soFar),
+                samples = soFar.map { LatencySample(SpeedTestPhase.LATENCY, it) }
+            )
+            send(progress)
+        }
+        progress = progress.copy(idleMs = SpeedMath.median(idle))
+
+        for (phase in listOf(SpeedTestPhase.DOWNLOAD, SpeedTestPhase.UPLOAD)) {
+            val isDownload = phase == SpeedTestPhase.DOWNLOAD
+            progress = progress.copy(phase = phase, fraction = 0f)
+            send(progress)
+            val before = progress.samples
+            val probes = ConcurrentLinkedQueue<SpeedMath.Probe>()
+            fun merged() = before + probes.map { LatencySample(phase, it.ms) }
+            val mbps = measureTransfer(
+                if (isDownload) maxDownloadBytes else maxUploadBytes,
+                if (isDownload) ::download else ::upload,
+                probe = { transfer -> probe(transfer, probes) }
+            ) { fraction, _ ->
+                val soFar = SpeedMath.loadedLatency(probes.toList())
+                send(
+                    progress.copy(
+                        fraction = fraction,
+                        samples = merged(),
+                        downloadMs = if (isDownload) soFar else progress.downloadMs,
+                        uploadMs = if (isDownload) null else soFar
+                    )
+                )
+            }
+            val loaded = SpeedMath.loadedLatency(probes.toList())
+                ?: throw IOException("No round trip completed under load")
+            progress = progress.copy(samples = merged())
+            progress = if (isDownload) {
+                progress.copy(downloadMs = loaded, downloadMbps = mbps)
+            } else {
+                progress.copy(uploadMs = loaded, uploadMbps = mbps)
+            }
+            // Lets the queue drain, so that one direction does not skew the other.
+            if (isDownload) delay(SETTLE_MS)
+        }
+        send(progress.copy(phase = SpeedTestPhase.DONE, fraction = 1f))
+    }.flowOn(Dispatchers.IO)
+
     // ---- Latency
+
+    /** Keeps timing small requests until the transfer ends. */
+    private suspend fun probe(transfer: Transfer, probes: MutableCollection<SpeedMath.Probe>) {
+        val context = currentCoroutineContext()
+        val start = System.nanoTime()
+        while (context.isActive) {
+            val startedAt = (System.nanoTime() - start) / 1_000_000
+            try {
+                var elapsed = 0.0
+                transfer.request("$baseUrl/__down?bytes=0") { elapsed = timed(it) }
+                probes += SpeedMath.Probe(startedAt, elapsed)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) { // As in retrying(): closed sockets surface in many ways.
+                if (!context.isActive) return
+                if (e is ServerBusyException) {
+                    transfer.failure = e
+                    return
+                }
+            }
+            delay(PROBE_INTERVAL_MS)
+        }
+    }
 
     private suspend fun measureLatency(
         onProgress: suspend (Float, List<Double>) -> Unit
@@ -100,8 +179,9 @@ class SpeedTestEngine(
         return times
     }
 
-    private fun roundTrip(): Double {
-        val connection = open("$baseUrl/__down?bytes=0").configure()
+    private fun roundTrip(): Double = timed(open("$baseUrl/__down?bytes=0").configure())
+
+    private fun timed(connection: HttpURLConnection): Double {
         val start = System.nanoTime()
         connection.requireOk()
         val elapsed = (System.nanoTime() - start) / 1e6
@@ -123,12 +203,14 @@ class SpeedTestEngine(
     private suspend fun measureTransfer(
         maxBytes: Long,
         worker: suspend (Transfer) -> Unit,
+        probe: (suspend (Transfer) -> Unit)? = null,
         onProgress: suspend (Float, Double) -> Unit
     ): Double = coroutineScope {
         val transfer = Transfer()
         val samples = mutableListOf<SpeedMath.Sample>()
         val start = System.nanoTime()
         val workers = List(STREAMS) { launch(Dispatchers.IO) { retrying(transfer, worker) } }
+        val prober = probe?.let { launch(Dispatchers.IO) { it(transfer) } }
         try {
             while (true) {
                 delay(SAMPLE_INTERVAL_MS)
@@ -144,6 +226,7 @@ class SpeedTestEngine(
             // Blocking reads and writes only stop when their socket closes.
             withContext(NonCancellable) {
                 workers.forEach { it.cancel() }
+                prober?.cancel()
                 transfer.connections.forEach { runCatching { it.disconnect() } }
             }
         }
@@ -275,6 +358,9 @@ class SpeedTestEngine(
         const val STALL_MS = 2_000L
         const val MAX_FAILURES = 3
         const val RETRY_DELAY_MS = 300L
+
+        const val PROBE_INTERVAL_MS = 100L
+        const val SETTLE_MS = 1_000L
 
         const val LATENCY_SAMPLES = 15
         const val LATENCY_INTERVAL_MS = 150L

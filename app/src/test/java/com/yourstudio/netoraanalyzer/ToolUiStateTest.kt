@@ -54,9 +54,14 @@ class ToolUiStateTest {
     }
 
     @Test
-    fun unfinishedToolsNeverAskForAccess() {
-        listOf(ToolType.HEATMAP, ToolType.DEAD_ZONE).forEach {
-            assertEquals(ToolUiState.NOT_AVAILABLE, resolve(it, hasPermission = false))
-        }
+    fun losingTheConnectionDoesNotStopASurvey() {
+        assertEquals(ToolUiState.READY, resolve(ToolType.DEAD_ZONE, mobileOnly, hasPermission = false))
+        assertEquals(ToolUiState.WIFI_DISABLED, resolve(ToolType.DEAD_ZONE, mobileOnly.copy(isWifiEnabled = false)))
+    }
+
+    @Test
+    fun savedHeatmapsOpenAnywhere() {
+        val nothing = DeviceStatus(ConnectionState.OFFLINE, isWifiEnabled = false, isWifiConnected = false, isLocationEnabled = false)
+        assertEquals(ToolUiState.READY, resolve(ToolType.HEATMAP, nothing, hasPermission = false))
     }
 }

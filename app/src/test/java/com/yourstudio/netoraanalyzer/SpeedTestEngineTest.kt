@@ -7,6 +7,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import com.yourstudio.netoraanalyzer.data.SpeedTestEngine
+import com.yourstudio.netoraanalyzer.model.BufferbloatGrade
 import com.yourstudio.netoraanalyzer.model.ServerBusyException
 import com.yourstudio.netoraanalyzer.model.SpeedTestPhase
 import org.junit.After
@@ -62,6 +63,39 @@ class SpeedTestEngineTest {
     }
 
     @Test
+    fun bufferbloatReportsTheDelayAddedByEachDirection() = runBlocking {
+        server = ThrottledServer(downloadMbps = 40.0, uploadMbps = 40.0, downloadLagMs = 90, uploadLagMs = 250)
+        val result = engine().runBufferbloat().toList().last()
+
+        assertEquals(SpeedTestPhase.DONE, result.phase)
+        assertTrue("idle ${result.idleMs}", result.idleMs!! < 30)
+        assertEquals(90.0, result.downloadMs!! - result.idleMs!!, 25.0)
+        assertEquals(250.0, result.uploadMs!! - result.idleMs!!, 40.0)
+        assertEquals(40.0, result.downloadMbps!!, 6.0)
+        SpeedTestPhase.entries.minus(SpeedTestPhase.DONE).forEach { phase ->
+            assertTrue("$phase", result.samples.count { it.phase == phase } > 5)
+        }
+    }
+
+    @Test
+    fun bufferbloatFailsWhenTheServerIsLost() = runBlocking {
+        server = ThrottledServer(downloadMbps = 40.0, uploadMbps = 40.0)
+        try {
+            engine(phaseMs = 6_000).runBufferbloat().collect {
+                if (it.phase == SpeedTestPhase.DOWNLOAD && it.fraction > 0.15f) server!!.close()
+            }
+            fail("Expected a failure")
+        } catch (_: IOException) {
+        }
+    }
+
+    @Test
+    fun gradesFollowTheAddedDelay() {
+        val grades = listOf(0.0, 29.9, 30.0, 59.9, 60.0, 199.9, 200.0, 399.9, 400.0, 5_000.0).map(BufferbloatGrade::of)
+        assertEquals("AABBCCDDFF", grades.joinToString("") { it.name })
+    }
+
+    @Test
     fun stopsAtTheDataLimit() = runBlocking {
         server = ThrottledServer(downloadMbps = 400.0, uploadMbps = 400.0)
         val start = System.nanoTime()
@@ -109,13 +143,17 @@ class SpeedTestEngineTest {
     private class ThrottledServer(
         private val downloadMbps: Double = 100.0,
         private val uploadMbps: Double = 100.0,
-        private val status: Int = 200
+        private val status: Int = 200,
+        /** Extra delay of small requests while that direction is busy, like a full router queue. */
+        private val downloadLagMs: Long = 0,
+        private val uploadLagMs: Long = 0
     ) {
         private val socket = ServerSocket(0, 50, InetAddress.getByName("127.0.0.1"))
             .apply { receiveBufferSize = 32 * 1024 }
         private val clients = java.util.concurrent.ConcurrentHashMap.newKeySet<Socket>()
         val port: Int = socket.localPort
         val streaming = AtomicInteger()
+        private val uploading = AtomicInteger()
 
         init {
             thread(isDaemon = true) {
@@ -153,6 +191,7 @@ class SpeedTestEngineTest {
                 }
                 if (request.startsWith("POST")) {
                     val buffer = ByteArray(CHUNK)
+                    uploading.incrementAndGet()
                     paced(length, uploadMbps) { count ->
                         var read = 0
                         while (read < count) {
@@ -161,9 +200,13 @@ class SpeedTestEngineTest {
                             read += n
                         }
                     }
+                    uploading.decrementAndGet()
                     respond(output, 0)
                 } else {
                     val size = request.substringAfter("bytes=").substringBefore(' ').toInt()
+                    if (size == 0) {
+                        Thread.sleep(if (streaming.get() > 0) downloadLagMs else if (uploading.get() > 0) uploadLagMs else 0)
+                    }
                     respond(output, size)
                     if (size > 0 && status == 200) {
                         streaming.incrementAndGet()
