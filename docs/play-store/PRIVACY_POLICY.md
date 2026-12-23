@@ -1,6 +1,6 @@
 # Netora Analyzer privacy policy
 
-Effective 22 December 2026. Applies to the Android app Netora Analyzer (`com.yourstudio.netoraanalyzer`).
+Effective 22 December 2026. Applies to the Android app Netora Analyzer (`com.netora.netoraanalyzer`).
 Contact: lethai12h@gmail.com
 
 **In short:** Netora has no accounts, ads, analytics or tracking. The developer runs no servers and

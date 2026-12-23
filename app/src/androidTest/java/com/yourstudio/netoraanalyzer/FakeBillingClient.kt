@@ -75,7 +75,7 @@ class FakeBillingClient(private val listener: PurchasesUpdatedListener) : Billin
 
         fun purchase(id: String, isPending: Boolean = false, isAcknowledged: Boolean = false) = Purchase(
             JSONObject()
-                .put("orderId", "GPA.1").put("packageName", "com.yourstudio.netoraanalyzer")
+                .put("orderId", "GPA.1").put("packageName", "com.netora.netoraanalyzer")
                 .put("productId", id).put("purchaseTime", 1L)
                 .put("purchaseState", if (isPending) PENDING else 0)
                 .put("purchaseToken", "token-$id").put("acknowledged", isAcknowledged)

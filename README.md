@@ -16,6 +16,8 @@ Releases, Google Play setup and store texts: [`docs/play-store`](docs/play-store
 
 ## Structure (`com.yourstudio.netoraanalyzer`)
 
+The application ID is `com.netora.netoraanalyzer`; only the code uses the package name above.
+
 | Package | Contents |
 | --- | --- |
 | `base` | `BaseActivity`, `BillingManager`, `PremiumPlan`, `LocationPermission` |

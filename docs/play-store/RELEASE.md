@@ -2,8 +2,8 @@
 
 Version: `versionName` 1.0.0, `versionCode` 1 (`app/build.gradle.kts`). Raise `versionCode` for every upload.
 
-**Before the first upload,** decide on the application ID. It is `com.yourstudio.netoraanalyzer`, and
-Google Play never lets you change it afterwards.
+The application ID is `com.netora.netoraanalyzer`. Google Play never lets you change it after the first
+upload. The code's package stays `com.yourstudio.netoraanalyzer`, which Google Play does not use.
 
 ## 1. Create your upload key (once)
 
